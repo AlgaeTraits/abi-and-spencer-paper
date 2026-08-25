@@ -1,0 +1,10 @@
+Trait,skewness_raw,transform
+Height_cm,-0.21669118177543742,none
+SA_DW,0.4911510681553639,none
+Prop_blade,-0.6241015691648623,none
+Toughness_g,0.6412535502374044,none
+DW_WW,0.3339741964579618,none
+WW_H,-0.3315740561074546,none
+Prop_holdfast,1.463528322104294,log
+Tensile_kg,0.29771580101501877,none
+Mean_tooth_abundance_per_blade,0.4177178563909133,none

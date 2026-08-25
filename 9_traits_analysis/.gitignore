@@ -1,0 +1,6 @@
+outputs/*.png
+outputs/*primary*
+outputs/reef_zone_SA_V_instead_of_SA_DW_*
+outputs/reef_zone_mean_tooth_instead_of_density_*
+outputs/reef_zone_original_nonredundant_20trait_comparison_*
+outputs/reef_zone_sensitivity_pca_summary.csv
