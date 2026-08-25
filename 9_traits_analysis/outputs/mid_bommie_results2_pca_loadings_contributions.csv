@@ -1,0 +1,82 @@
+Trait,PC,loading,Label,Short_Label,Typology,contribution_percent
+Height_cm,PC1,0.317282321357033,Height,Height,Resource acquisition,10.06680714457075
+Height_cm,PC2,0.1895898175453608,Height,Height,Resource acquisition,3.5944298916883257
+Height_cm,PC3,0.3843309482082276,Height,Height,Resource acquisition,14.771027775063544
+Height_cm,PC4,0.4756134449774316,Height,Height,Resource acquisition,22.620814904330064
+Height_cm,PC5,-0.1389015136303736,Height,Height,Resource acquisition,1.9293630488808864
+Height_cm,PC6,0.30650620241447296,Height,Height,Resource acquisition,9.394605211854195
+Height_cm,PC7,0.5944487801482347,Height,Height,Resource acquisition,35.33693522197243
+Height_cm,PC8,-0.09090242433207334,Height,Height,Resource acquisition,0.8263250749448314
+Height_cm,PC9,-0.12081770262237669,Height,Height,Resource acquisition,1.4596917266949059
+SA_DW,PC1,-0.49341177937989433,SA:DW,SA:DW,Resource acquisition,24.34551840308334
+SA_DW,PC2,-0.014748705444348859,SA:DW,SA:DW,Resource acquisition,0.0217524312284166
+SA_DW,PC3,0.06795340951639056,SA:DW,SA:DW,Resource acquisition,0.4617665864902283
+SA_DW,PC4,-0.04371300680657897,SA:DW,SA:DW,Resource acquisition,0.19108269640720218
+SA_DW,PC5,-0.4218499044249704,SA:DW,SA:DW,Resource acquisition,17.795734186335668
+SA_DW,PC6,0.02397928852666118,SA:DW,SA:DW,Resource acquisition,0.05750062782448649
+SA_DW,PC7,-0.037662368740424376,SA:DW,SA:DW,Resource acquisition,0.14184540191396958
+SA_DW,PC8,-0.5910154290632359,SA:DW,SA:DW,Resource acquisition,34.92992373908006
+SA_DW,PC9,-0.46962619100340447,SA:DW,SA:DW,Resource acquisition,22.054875927636633
+Prop_blade,PC1,0.48324423503770364,Proportional blade biomass,Blade biomass,Resource acquisition,23.352499069717524
+Prop_blade,PC2,-0.08547317680382531,Proportional blade biomass,Blade biomass,Resource acquisition,0.7305663952937992
+Prop_blade,PC3,-0.25063992381081335,Proportional blade biomass,Blade biomass,Resource acquisition,6.282037140789036
+Prop_blade,PC4,-0.0805549228093216,Proportional blade biomass,Blade biomass,Resource acquisition,0.648909558881577
+Prop_blade,PC5,-0.32519321247025595,Proportional blade biomass,Blade biomass,Resource acquisition,10.575062543672505
+Prop_blade,PC6,-0.11019623781075333,Proportional blade biomass,Blade biomass,Resource acquisition,1.2143210827644109
+Prop_blade,PC7,-0.10685674853884965,Proportional blade biomass,Blade biomass,Resource acquisition,1.1418364708294948
+Prop_blade,PC8,0.3402318356052159,Proportional blade biomass,Blade biomass,Resource acquisition,11.575770195929458
+Prop_blade,PC9,-0.6669257645504645,Proportional blade biomass,Blade biomass,Resource acquisition,44.478997542122194
+Toughness_g,PC1,0.14512486854590273,Toughness,Toughness,Resistance to herbivory,2.1061227470465536
+Toughness_g,PC2,-0.3202613026530045,Toughness,Toughness,Resistance to herbivory,10.256730197699952
+Toughness_g,PC3,0.5566024486342275,Toughness,Toughness,Resistance to herbivory,30.980628582561803
+Toughness_g,PC4,0.09547174149243078,Toughness,Toughness,Resistance to herbivory,0.911485342359754
+Toughness_g,PC5,0.07914712456869648,Toughness,Toughness,Resistance to herbivory,0.6264267327492758
+Toughness_g,PC6,-0.7323527503808092,Toughness,Toughness,Resistance to herbivory,53.6340550990336
+Toughness_g,PC7,-0.04016598570942888,Toughness,Toughness,Resistance to herbivory,0.16133064080100454
+Toughness_g,PC8,-0.10763872517242627,Toughness,Toughness,Resistance to herbivory,1.1586095156745106
+Toughness_g,PC9,-0.04057229868685507,Toughness,Toughness,Resistance to herbivory,0.16461114207353833
+DW_WW,PC1,0.4215320341392635,DW:WW,DW:WW,Resistance to herbivory,17.768925580558513
+DW_WW,PC2,0.10107841712881184,DW:WW,DW:WW,Resistance to herbivory,1.0216846409266098
+DW_WW,PC3,-0.21209375271392883,DW:WW,DW:WW,Resistance to herbivory,4.498375994027723
+DW_WW,PC4,-0.22877289915071708,DW:WW,DW:WW,Resistance to herbivory,5.2337039385824236
+DW_WW,PC5,0.5522050877069146,DW:WW,DW:WW,Resistance to herbivory,30.49304588894013
+DW_WW,PC6,0.004791096875675029,DW:WW,DW:WW,Resistance to herbivory,0.002295460927210304
+DW_WW,PC7,0.057823592904263636,DW:WW,DW:WW,Resistance to herbivory,0.3343567896358009
+DW_WW,PC8,-0.6085962492273138,DW:WW,DW:WW,Resistance to herbivory,37.03893945735545
+DW_WW,PC9,-0.1899650559720426,DW:WW,DW:WW,Resistance to herbivory,3.608672249046131
+WW_H,PC1,0.17010427669909375,WW:H,WW:H,Resistance to physical disturbance,2.8935464951321834
+WW_H,PC2,-0.6348884436380633,WW:H,WW:H,Resistance to physical disturbance,40.308333586516284
+WW_H,PC3,-0.13795988389440278,WW:H,WW:H,Resistance to physical disturbance,1.903292956415711
+WW_H,PC4,-0.38200271062234503,WW:H,WW:H,Resistance to physical disturbance,14.592607092281929
+WW_H,PC5,-0.3250303367590799,WW:H,WW:H,Resistance to physical disturbance,10.56447198137209
+WW_H,PC6,0.10323862421002465,WW:H,WW:H,Resistance to physical disturbance,1.0658213528778695
+WW_H,PC7,0.4167902253689663,WW:H,WW:H,Resistance to physical disturbance,17.37140919631138
+WW_H,PC8,-0.1451027656475679,WW:H,WW:H,Resistance to physical disturbance,2.1054812598573
+WW_H,PC9,0.3032331789108059,WW:H,WW:H,Resistance to physical disturbance,9.195036079235292
+Prop_holdfast,PC1,-0.4044368985255916,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,16.35692048889996
+Prop_holdfast,PC2,-0.31950717821914115,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,10.208483693355817
+Prop_holdfast,PC3,0.07582310218215178,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,0.5749142824525034
+Prop_holdfast,PC4,-0.1211614101635785,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,1.4680087312826922
+Prop_holdfast,PC5,0.5104748266032435,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,26.05845485956116
+Prop_holdfast,PC6,0.11189431027408824,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,1.2520336671713936
+Prop_holdfast,PC7,0.3887407267698045,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,15.111935264951585
+Prop_holdfast,PC8,0.3216284149034822,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,10.344483727332642
+Prop_holdfast,PC9,-0.4315641931971678,Proportional holdfast biomass,Holdfast biomass,Resistance to physical disturbance,18.624765284992257
+Tensile_kg,PC1,0.05724429981294519,Tensile strength,Tensile strength,Resistance to physical disturbance,0.3276909861074355
+Tensile_kg,PC2,-0.5785513423343507,Tensile strength,Tensile strength,Resistance to physical disturbance,33.47216557168796
+Tensile_kg,PC3,-0.1410574988285009,Tensile strength,Tensile strength,Resistance to physical disturbance,1.989721797575255
+Tensile_kg,PC4,0.6070580827451846,Tensile strength,Tensile strength,Resistance to physical disturbance,36.851951582625986
+Tensile_kg,PC5,0.13903781820522354,Tensile strength,Tensile strength,Resistance to physical disturbance,1.9331514891268793
+Tensile_kg,PC6,0.2938523732762204,Tensile strength,Tensile strength,Resistance to physical disturbance,8.634921728006722
+Tensile_kg,PC7,-0.38589411393553374,Tensile strength,Tensile strength,Resistance to physical disturbance,14.891426717009077
+Tensile_kg,PC8,-0.134921038217828,Tensile strength,Tensile strength,Resistance to physical disturbance,1.8203686553776595
+Tensile_kg,PC9,-0.028035954145182916,Tensile strength,Tensile strength,Resistance to physical disturbance,0.07860147248307998
+Mean_tooth_abundance_per_blade,PC1,-0.16679235848454688,Mean tooth abundance per blade,Mean teeth/blade,Dentition,2.781969084883758
+Mean_tooth_abundance_per_blade,PC2,0.06211711451788791,Mean tooth abundance per blade,Mean teeth/blade,Dentition,0.38585359160284066
+Mean_tooth_abundance_per_blade,PC3,-0.6207917113221163,Mean tooth abundance per blade,Mean teeth/blade,Dentition,38.53823488462421
+Mean_tooth_abundance_per_blade,PC4,0.4181080739862405,Mean tooth abundance per blade,Mean teeth/blade,Dentition,17.481436153248378
+Mean_tooth_abundance_per_blade,PC5,-0.015585015034125727,Mean tooth abundance per blade,Mean teeth/blade,Dentition,0.0242892693613925
+Mean_tooth_abundance_per_blade,PC6,-0.49743789330468263,Mean tooth abundance per blade,Mean teeth/blade,Dentition,24.7444457695401
+Mean_tooth_abundance_per_blade,PC7,0.3938137160711298,Mean tooth abundance per blade,Mean teeth/blade,Dentition,15.50892429657525
+Mean_tooth_abundance_per_blade,PC8,-0.04473235679550958,Mean tooth abundance per blade,Mean teeth/blade,Dentition,0.2000983744480771
+Mean_tooth_abundance_per_blade,PC9,0.05785746068710372,Mean tooth abundance per blade,Mean teeth/blade,Dentition,0.3347485757159756
