@@ -125,84 +125,58 @@ turb1 <- turb1 %>%
 ## masses (converted to proportions above), and individual tooth counts
 ## (represented by Teeth_avg). Traits are selected by NAME, not column index,
 ## so this survives any reordering of the source CSV.
+##
+## Functional trait set (10 traits):
+##   Resource acquisition, herbivory resistance, physical-disturbance resistance,
+##   and dentition.
 
 trait_names <- c(
-  # morphology
-  "Height_cm", "Thick_cm", "Wet_weight_g", "Vol_ml", "SA_cm2",
-  # mechanics
-  "Tensile_kg", "Toughness_g",
-  # size-standardized shape
-  "SA_V", "SA_WW", "WW_H",
-  # biomass allocation
-  "Prop_holdfast", "Prop_stipe", "Prop_blades",
-  # dentition
-  "Teeth_avg", "Tooth_SA", "Tooth_cm_blade", "Tooth_cm_thallus",
-  # architecture
-  "Blade_num",
-  # compactness
-  "DW_WW", "SA_DW"
+  # resource acquisition
+  "Height_cm", "SA_WW", "Prop_blades",
+  # resistance to herbivory
+  "Toughness_g", "DW_WW",
+  # resistance to physical disturbance
+  "WW_H", "Prop_holdfast", "Tensile_kg",
+  # teeth
+  "Teeth_avg", "Tooth_cm_blade"
 )
 
-# Trait_group lookup (functional categories) + Pattern for zone-panel layout.
+# Functional categories for panel layout and lookup tables.
 trait_groups <- tibble::tribble(
   ~Trait,              ~Trait_group,
-  "Height_cm",         "Morphology",
-  "Thick_cm",          "Morphology",
-  "Wet_weight_g",      "Morphology",
-  "Vol_ml",            "Morphology",
-  "SA_cm2",            "Morphology",
-  "Tensile_kg",        "Biomechanics",
-  "Toughness_g",       "Biomechanics",
-  "SA_V",              "Biomass allocation",
-  "SA_WW",             "Biomass allocation",
-  "WW_H",              "Biomass allocation",
-  "Prop_holdfast",     "Biomass allocation",
-  "Prop_stipe",        "Biomass allocation",
-  "Prop_blades",       "Biomass allocation",
-  "Teeth_avg",         "Morphology",
-  "Tooth_SA",          "Biomass allocation",
-  "Tooth_cm_blade",    "Biomass allocation",
-  "Tooth_cm_thallus",  "Biomass allocation",
-  "Blade_num",         "Morphology",
-  "DW_WW",             "Biomass allocation",
-  "SA_DW",             "Biomass allocation"
+  "Height_cm",         "Resource acquisition",
+  "SA_WW",             "Resource acquisition",
+  "Prop_blades",       "Resource acquisition",
+  "Toughness_g",       "Resistance to herbivory",
+  "DW_WW",             "Resistance to herbivory",
+  "WW_H",              "Resistance to physical disturbance",
+  "Prop_holdfast",     "Resistance to physical disturbance",
+  "Tensile_kg",        "Resistance to physical disturbance",
+  "Teeth_avg",         "Teeth",
+  "Tooth_cm_blade",    "Teeth"
 )
 
-# Zone univariate figure: panels ordered by Fringe->Crest response pattern.
+# Zone univariate figure: panels stacked by functional category.
 # Letters (a.), b.), ...) follow this order.
 pattern_order <- c(
-  "Increase Fringe to Crest",
-  "Decrease Fringe to Crest",
-  "Non-monotonic / unimodal",
-  "No significant difference"
+  "Resource acquisition",
+  "Resistance to herbivory",
+  "Resistance to physical disturbance",
+  "Teeth"
 )
 
 trait_patterns <- tibble::tribble(
   ~Trait,              ~Pattern,
-  # --- Increase Fringe -> Crest ---
-  "Teeth_avg",         "Increase Fringe to Crest",
-  "Blade_num",         "Increase Fringe to Crest",
-  "Prop_blades",       "Increase Fringe to Crest",
-  "Thick_cm",          "Increase Fringe to Crest",
-  "WW_H",              "Increase Fringe to Crest",
-  "Tooth_cm_thallus",  "Increase Fringe to Crest",
-  "Wet_weight_g",      "Increase Fringe to Crest",
-  "Height_cm",         "Increase Fringe to Crest",
-  "Vol_ml",            "Increase Fringe to Crest",
-  # --- Decrease Fringe -> Crest ---
-  "Prop_stipe",        "Decrease Fringe to Crest",
-  "SA_WW",             "Decrease Fringe to Crest",
-  "SA_V",              "Decrease Fringe to Crest",
-  "SA_DW",             "Decrease Fringe to Crest",
-  # --- Weird / unimodal ---
-  "SA_cm2",            "Non-monotonic / unimodal",
-  "Tooth_SA",          "Non-monotonic / unimodal",
-  "Tooth_cm_blade",    "Non-monotonic / unimodal",
-  # --- No FDR-significant zone difference ---
-  "Tensile_kg",        "No significant difference",
-  "Toughness_g",       "No significant difference",
-  "Prop_holdfast",     "No significant difference",
-  "DW_WW",             "No significant difference"
+  "Height_cm",         "Resource acquisition",
+  "SA_WW",             "Resource acquisition",
+  "Prop_blades",       "Resource acquisition",
+  "Toughness_g",       "Resistance to herbivory",
+  "DW_WW",             "Resistance to herbivory",
+  "WW_H",              "Resistance to physical disturbance",
+  "Prop_holdfast",     "Resistance to physical disturbance",
+  "Tensile_kg",        "Resistance to physical disturbance",
+  "Teeth_avg",         "Teeth",
+  "Tooth_cm_blade",    "Teeth"
 ) %>%
   mutate(
     Pattern = factor(Pattern, levels = pattern_order),
@@ -216,25 +190,15 @@ trait_plot_order <- trait_patterns %>%
 # Publication display names (axis- and panel-friendly).
 trait_labels <- c(
   Height_cm        = "Height (cm)",
-  Thick_cm         = "Thickness (cm)",
-  Wet_weight_g     = "Wet weight (g)",
-  Vol_ml           = "Volume (ml)",
-  SA_cm2           = "Surface area (cm\u00b2)",
-  Tensile_kg       = "Tensile strength (kg)",
-  Toughness_g      = "Toughness (g)",
-  SA_V             = "SA:V",
   SA_WW            = "SA:WW",
+  Prop_blades      = "Prop. blades",
+  Toughness_g      = "Toughness (g)",
+  DW_WW            = "DW:WW",
   WW_H             = "WW:H",
   Prop_holdfast    = "Prop. holdfast",
-  Prop_stipe       = "Prop. stipe",
-  Prop_blades      = "Prop. blades",
+  Tensile_kg       = "Tensile strength (kg)",
   Teeth_avg        = "Mean teeth",
-  Tooth_SA         = "Teeth:SA",
-  Tooth_cm_blade   = "Teeth cm^-1 blade",
-  Tooth_cm_thallus = "Teeth cm^-1 thallus",
-  Blade_num        = "Blade number",
-  DW_WW            = "DW:WW",
-  SA_DW            = "SA:DW"
+  Tooth_cm_blade   = "Teeth cm^-1 blade"
 )
 
 panel_labels <- setNames(
@@ -274,6 +238,7 @@ theme_pca <- function(base_size = 11) {
       legend.text = element_text(color = "black"),
       legend.position = "bottom",
       legend.background = element_blank(),
+      aspect.ratio = 1,
       plot.margin = margin(8, 10, 8, 8)
     )
 }
@@ -282,6 +247,14 @@ theme_pca <- function(base_size = 11) {
 pca_var_pct <- function(pca_obj) {
   eig <- pca_obj$CA$eig
   100 * eig / sum(eig)
+}
+
+# Symmetric x/y limits so 1 PC unit on PC1 equals 1 PC unit on PC2.
+pca_square_limits <- function(site_df, load_df, pad = 0.12) {
+  xs <- c(site_df$PC1, load_df$PC1, 0)
+  ys <- c(site_df$PC2, load_df$PC2, 0)
+  r <- max(abs(range(xs, na.rm = TRUE)), abs(range(ys, na.rm = TRUE))) * (1 + pad)
+  list(xlim = c(-r, r), ylim = c(-r, r))
 }
 
 # Full trait matrix, numeric, with only complete/finite rows retained.
@@ -562,8 +535,7 @@ results_combined
 ## =============================================================================
 ## 9. UNIVARIATE PLOT: raw points + mean +/- SE + compact letter display
 ## =============================================================================
-## X-axis: Fringe -> Mid -> Crest. Panels stacked by response pattern
-## (increase / decrease / non-monotonic / no difference), re-lettered a-t.
+## X-axis: Fringe -> Mid -> Crest. Panels stacked by functional category.
 
 trait_long <- traits %>%
   mutate(Reef_area = reef_zone, SampleID = sample_id) %>%
@@ -687,7 +659,7 @@ p_univar_zone <- wrap_plots(zone_rows, ncol = 1, heights = zone_rel_heights) +
   )
 
 p_univar_zone
-save_fig(p_univar_zone, "09_univariate_zones", width = 14, height = 12)
+save_fig(p_univar_zone, "09_univariate_zones", width = 14, height = 9)
 
 
 ## =============================================================================
@@ -746,6 +718,8 @@ hulls <- site_scores %>%
   group_by(Reef_area) %>%
   slice(chull(PC1, PC2))
 
+pca_zone_lims <- pca_square_limits(site_scores, loadings)
+
 p_pca_zone <- ggplot(site_scores, aes(PC1, PC2)) +
   geom_polygon(data = hulls, aes(fill = Reef_area, group = Reef_area),
                alpha = 0.12, color = "grey30", linewidth = 0.45) +
@@ -765,7 +739,8 @@ p_pca_zone <- ggplot(site_scores, aes(PC1, PC2)) +
   geom_vline(xintercept = 0, linewidth = 0.3, color = "grey60") +
   scale_color_manual(values = zone_colors, name = "Reef zone") +
   scale_fill_manual(values = zone_colors, name = "Reef zone") +
-  coord_equal() +
+  coord_fixed(ratio = 1, xlim = pca_zone_lims$xlim, ylim = pca_zone_lims$ylim,
+              expand = FALSE, clip = "off") +
   theme_pca() +
   labs(
     x = sprintf("PC1 (%.1f%%)", pca_pct[1]),
@@ -773,7 +748,7 @@ p_pca_zone <- ggplot(site_scores, aes(PC1, PC2)) +
   )
 
 p_pca_zone
-save_fig(p_pca_zone, "11_pca_zones", width = 7.5, height = 7)
+save_fig(p_pca_zone, "11_pca_zones", width = 7, height = 7.4)
 
 ## --- Trait contributions to PC1 / PC2 ---------------------------------------
 ## Relative contribution (%) of each trait to an axis = squared loading on
@@ -1101,7 +1076,7 @@ make_empty_tb_panel <- function() {
     labs(x = NULL, y = NULL, title = ".")
 }
 
-tb_ncol <- 7
+tb_ncol <- 6
 tb_sections <- list()
 tb_section_heights <- numeric(0)
 
@@ -1167,6 +1142,8 @@ hulls_tb <- site_tb %>%
   group_by(Bommie) %>%
   slice(chull(PC1, PC2))
 
+pca_tb_lims <- pca_square_limits(site_tb, loadings_tb)
+
 p_pca_tb <- ggplot(site_tb, aes(PC1, PC2)) +
   geom_polygon(data = hulls_tb, aes(fill = Bommie, group = Bommie),
                alpha = 0.12, color = "grey30", linewidth = 0.45) +
@@ -1186,7 +1163,8 @@ p_pca_tb <- ggplot(site_tb, aes(PC1, PC2)) +
   geom_vline(xintercept = 0, linewidth = 0.3, color = "grey60") +
   scale_color_manual(values = bommie_colors, name = "Bommie position") +
   scale_fill_manual(values = bommie_colors, name = "Bommie position") +
-  coord_equal() +
+  coord_fixed(ratio = 1, xlim = pca_tb_lims$xlim, ylim = pca_tb_lims$ylim,
+              expand = FALSE, clip = "off") +
   theme_pca() +
   labs(
     x = sprintf("PC1 (%.1f%%)", pca_tb_pct[1]),
@@ -1194,7 +1172,7 @@ p_pca_tb <- ggplot(site_tb, aes(PC1, PC2)) +
   )
 
 p_pca_tb
-save_fig(p_pca_tb, "13_pca_top_bottom", width = 7.5, height = 7)
+save_fig(p_pca_tb, "13_pca_top_bottom", width = 7, height = 7.4)
 
 ## --- 13f. Functional dispersion (Top vs Bottom) ------------------------------
 ## Descriptive FDis only; formal dispersion test is PERMDISP in 13b.

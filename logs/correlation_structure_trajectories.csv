@@ -1,0 +1,67 @@
+class,class_lab,subgroup,pair_short,zones_clear,zone,r
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Mean teeth / Teeth cm^-1 blade,FMC,Fringe,0.7902666119138276
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Mean teeth / Teeth cm^-1 blade,FMC,Mid,0.7258189613319014
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Mean teeth / Teeth cm^-1 blade,FMC,Crest,0.9199381911695831
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / Prop. holdfast,FMC,Fringe,-0.667212264087098
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / Prop. holdfast,FMC,Mid,-0.7890570505489302
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / Prop. holdfast,FMC,Crest,-0.7452455572146715
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / WW:H,FMC,Fringe,0.6753254880424469
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / WW:H,FMC,Mid,0.6671142435723204
+universal,A  Universal (clear in all 3 zones),A  Universal (clear in all 3 zones),Prop. blades / WW:H,FMC,Crest,0.5002346550074647
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / WW:H,FC,Fringe,-0.47002511398473273
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / WW:H,FC,Mid,-0.15651852713094597
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / WW:H,FC,Crest,-0.7221382484205181
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / Teeth cm^-1 blade,FC,Fringe,-0.5516227556746958
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / Teeth cm^-1 blade,FC,Mid,-0.20997423705616708
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,SA:WW / Teeth cm^-1 blade,FC,Crest,-0.5912573259893079
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,WW:H / Mean teeth,FC,Fringe,0.5701442633811286
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,WW:H / Mean teeth,FC,Mid,0.10621622310324863
+clear_in_2,B  Clear in 2 zones,B  Clear in 2 zones,WW:H / Mean teeth,FC,Crest,0.4433731462251033
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Mean teeth,C,Fringe,-0.1387196910777115
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Mean teeth,C,Mid,0.2935529111192063
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Mean teeth,C,Crest,-0.5911149955009165
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / WW:H,C,Fringe,-0.2303468216894326
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / WW:H,C,Mid,-0.11471898827541473
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / WW:H,C,Crest,-0.5638447243351342
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Prop. blades,C,Fringe,-0.20771542959519831
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Prop. blades,C,Mid,-0.3229727596701976
+clear_in_1,C  Clear in 1 zone,C3  Crest only,SA:WW / Prop. blades,C,Crest,-0.5527438194930072
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / Prop. holdfast,C,Fringe,-0.35576298964638775
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / Prop. holdfast,C,Mid,0.16188485506082773
+clear_in_1,C  Clear in 1 zone,C3  Crest only,DW:WW / Prop. holdfast,C,Crest,0.4781264199688402
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Prop. holdfast,F,Fringe,-0.6447403138335536
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Prop. holdfast,F,Mid,-0.23225418211819546
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Prop. holdfast,F,Crest,-0.14821209454789258
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Tensile strength (kg),F,Fringe,-0.6067680942713974
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Tensile strength (kg),F,Mid,-0.2672698960785915
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Tensile strength (kg),F,Crest,-0.05944871795630072
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Teeth cm^-1 blade,F,Fringe,-0.517609639462843
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Teeth cm^-1 blade,F,Mid,0.18482969942631322
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Teeth cm^-1 blade,F,Crest,0.15910829394043083
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Prop. holdfast / Tensile strength (kg),F,Fringe,0.4761444072275074
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Prop. holdfast / Tensile strength (kg),F,Mid,-0.08336926722147091
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Prop. holdfast / Tensile strength (kg),F,Crest,0.23488140861140233
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / DW:WW,F,Fringe,0.4331717480447332
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / DW:WW,F,Mid,0.2503037279003047
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / DW:WW,F,Crest,0.07825396998773007
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Teeth cm^-1 blade,F,Fringe,0.42973776739427744
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Teeth cm^-1 blade,F,Mid,-0.13082599327235864
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Teeth cm^-1 blade,F,Crest,0.3695515841080715
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Tensile strength (kg),F,Fringe,0.41627821152104544
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Tensile strength (kg),F,Mid,0.2753927091665938
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,WW:H / Tensile strength (kg),F,Crest,-0.09644403437417563
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Tensile strength (kg) / Teeth cm^-1 blade,F,Fringe,0.4043155063570602
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Tensile strength (kg) / Teeth cm^-1 blade,F,Mid,0.0703067352096083
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Tensile strength (kg) / Teeth cm^-1 blade,F,Crest,-0.21050506739722308
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Mean teeth,F,Fringe,-0.4014527846390951
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Mean teeth,F,Mid,-0.09656864127389009
+clear_in_1,C  Clear in 1 zone,C1  Fringe only,Height (cm) / Mean teeth,F,Crest,0.287573140608859
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Height (cm) / SA:WW,M,Fringe,0.21133979217022472
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Height (cm) / SA:WW,M,Mid,-0.4704467582497357
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Height (cm) / SA:WW,M,Crest,-0.04407225170066646
+clear_in_1,C  Clear in 1 zone,C2  Mid only,DW:WW / Tensile strength (kg),M,Fringe,-0.36085046020096617
+clear_in_1,C  Clear in 1 zone,C2  Mid only,DW:WW / Tensile strength (kg),M,Mid,-0.45818216149339713
+clear_in_1,C  Clear in 1 zone,C2  Mid only,DW:WW / Tensile strength (kg),M,Crest,-0.1573791290383039
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Tensile strength (kg) / Mean teeth,M,Fringe,0.38103564992576705
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Tensile strength (kg) / Mean teeth,M,Mid,0.44034664331757845
+clear_in_1,C  Clear in 1 zone,C2  Mid only,Tensile strength (kg) / Mean teeth,M,Crest,-0.15913237544323616
