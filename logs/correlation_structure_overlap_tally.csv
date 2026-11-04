@@ -1,0 +1,4 @@
+overlap,Consistently positive,Consistently negative,Sign reversal,Consistently weak,Total
+Shared function,0,3,6,4,13
+No shared function,3,6,4,10,23
+Total,3,9,10,14,36

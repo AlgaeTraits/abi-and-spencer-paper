@@ -1,0 +1,37 @@
+overlap,pattern,pair,trait1,trait2,r_Fringe,r_Mid,r_Crest,same_function,pattern_flag
+Shared function,Consistently negative,DW:WW / Tensile,DW_WW,Tensile_kg,-0.36085046020096617,-0.45818216149339713,-0.1573791290383039,TRUE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+Shared function,Consistently negative,Height / SA:DW,Height_cm,SA_DW,-0.060993342654735154,-0.5162175787178845,-0.07870020235221181,TRUE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+Shared function,Consistently negative,SA:DW / Tooth dens.,SA_DW,Tooth_cm_blade,-0.34095930196025737,-0.13938675697756278,-0.4598094156701848,TRUE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+Shared function,Sign reversal,DW:H / P.holdfast,DW_H,Prop_holdfast,-0.30749589505114966,-0.2613720141620125,0.041001505276933074,TRUE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+Shared function,Sign reversal,DW:WW / DW:H,DW_WW,DW_H,0.12328018456393212,0.4450165496384104,-0.09715625938619872,TRUE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+Shared function,Sign reversal,DW:WW / P.holdfast,DW_WW,Prop_holdfast,-0.35576298964638775,0.16188485506082773,0.4781264199688402,TRUE,NA
+Shared function,Sign reversal,Height / P.blades,Height_cm,Prop_blades,0.16788425357101877,-0.045601940833395256,0.3240608022414612,TRUE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+Shared function,Sign reversal,Height / Tooth dens.,Height_cm,Tooth_cm_blade,-0.517609639462843,0.18482969942631322,0.15910829394043083,TRUE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+Shared function,Sign reversal,P.holdfast / Tensile,Prop_holdfast,Tensile_kg,0.4761444072275074,-0.08336926722147091,0.23488140861140233,TRUE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+Shared function,Consistently weak,DW:H / Tensile,DW_H,Tensile_kg,0.2851946879023439,-0.008417643133016113,-0.2048763005079894,TRUE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+Shared function,Consistently weak,P.blades / Tooth dens.,Prop_blades,Tooth_cm_blade,-0.06903062183446329,0.17034701089494733,-0.01962711639627028,TRUE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+Shared function,Consistently weak,SA:DW / P.blades,SA_DW,Prop_blades,-0.23475208596027056,-0.18457166723551002,-0.23358216938230023,TRUE,NA
+Shared function,Consistently weak,Toughness / DW:WW,Toughness_g,DW_WW,0.2779660064731545,-0.23737174416198822,-0.06919450710445356,TRUE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently positive,Height / DW:WW,Height_cm,DW_WW,0.4331717480447332,0.2503037279003047,0.07825396998773007,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Consistently positive,P.blades / DW:H,Prop_blades,DW_H,0.711371530008806,0.5361240845014712,0.3493603497313095,FALSE,NA
+No shared function,Consistently positive,SA:DW / Tensile,SA_DW,Tensile_kg,0.07783208502379495,0.41515791314145367,0.3392737610381226,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Consistently negative,Height / P.holdfast,Height_cm,Prop_holdfast,-0.6447403138335536,-0.23225418211819546,-0.14821209454789258,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Consistently negative,Height / Tensile,Height_cm,Tensile_kg,-0.6067680942713974,-0.2672698960785915,-0.05944871795630072,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Consistently negative,P.blades / P.holdfast,Prop_blades,Prop_holdfast,-0.667212264087098,-0.7890570505489302,-0.7452455572146715,FALSE,NA
+No shared function,Consistently negative,SA:DW / DW:H,SA_DW,DW_H,-0.45486630233300496,-0.36131064817832637,-0.5787847457888882,FALSE,NA
+No shared function,Consistently negative,SA:DW / DW:WW,SA_DW,DW_WW,-0.24659523463113675,-0.5384656156235677,-0.428534910964894,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Consistently negative,Tooth dens. / DW:WW,Tooth_cm_blade,DW_WW,-0.3995848762028522,-0.11970097489280775,-0.1554771416012146,FALSE,"consistent_uneven: same sign, but not all |r| >= 0.3"
+No shared function,Sign reversal,P.blades / DW:WW,Prop_blades,DW_WW,0.015330386104594777,-0.12675100957515925,-0.39780004215960174,FALSE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+No shared function,Sign reversal,Tooth dens. / DW:H,Tooth_cm_blade,DW_H,0.2703103160156828,-0.16602577635989488,0.35069160660693155,FALSE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+No shared function,Sign reversal,Tooth dens. / P.holdfast,Tooth_cm_blade,Prop_holdfast,0.38244206822155125,-0.1784303083241583,0.008323479671010674,FALSE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+No shared function,Sign reversal,Tooth dens. / Tensile,Tooth_cm_blade,Tensile_kg,0.4043155063570602,0.0703067352096083,-0.21050506739722308,FALSE,"reversal_by_sign: mixed signs, but opposite pole |r| < 0.3"
+No shared function,Consistently weak,Height / DW:H,Height_cm,DW_H,-0.15412914251408347,-0.027789798723255064,-0.10946197289322032,FALSE,NA
+No shared function,Consistently weak,Height / Toughness,Height_cm,Toughness_g,-0.050297778464671726,0.10457107637154944,-0.22100507590813329,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,P.blades / Tensile,Prop_blades,Tensile_kg,0.09127759044789237,-0.015151976466624436,-0.29565532601688854,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,P.blades / Toughness,Prop_blades,Toughness_g,-0.04032966250072111,-0.1265014804202297,0.0968342716230271,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,SA:DW / P.holdfast,SA_DW,Prop_holdfast,0.17984104404075463,0.223463517609475,-0.0021936269725770486,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,SA:DW / Toughness,SA_DW,Toughness_g,-0.20491961167234515,-0.13339382727383076,-0.10152921932139919,FALSE,NA
+No shared function,Consistently weak,Tooth dens. / Toughness,Tooth_cm_blade,Toughness_g,0.24218880704051032,0.14538779632095042,0.015429076927973717,FALSE,NA
+No shared function,Consistently weak,Toughness / DW:H,Toughness_g,DW_H,0.2145444633554128,-0.22782055766096843,0.09737200134284764,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,Toughness / P.holdfast,Toughness_g,Prop_holdfast,0.06942359471785052,0.21336589421783828,-0.1314759348076624,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"
+No shared function,Consistently weak,Toughness / Tensile,Toughness_g,Tensile_kg,-0.21704452944418845,-0.11189319225204487,0.09591961797888346,FALSE,"weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform"

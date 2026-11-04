@@ -6,11 +6,11 @@
 ##
 ## Approach A:
 ##   - Z-score traits globally (all individuals), then correlate within zone
-##   - All 45 trait pairs x 3 zone-pair comparisons (Fringe-Mid, Fringe-Crest,
-##     Mid-Crest) with Fisher z tests; FDR across 135 tests
+##   - All 36 trait pairs x 3 zone-pair comparisons (Fringe-Mid, Fringe-Crest,
+##     Mid-Crest) with Fisher z tests; FDR across 108 tests
 ##   - Mantel tests comparing whole correlation structures between zones
 ##
-## Uses the same sample filter and 10-trait set as cat.R (Top bommies only).
+## Uses the same sample filter and 9-trait set as cat.R (Top bommies only).
 ## Outputs: figures/14_correlation_* ; logs/correlation_structure*
 ##   - 14_correlation_structure: absolute r heatmaps (global + 3 zones)
 ##   - 14_correlation_mantel_pairs: genetics-style Mantel pairs scatter
@@ -18,12 +18,22 @@
 ##   - 14_correlation_drivers: ranked signed delta-r with bootstrap CIs
 ##   - 14_correlation_trajectories: Pass1 any-zone clear; Pass2 n=3/2/1 taxonomy
 ##   - 14_correlation_persistence: clustered pair heatmap of n zones clearing |r|>=0.4
+##   - 14_correlation_pair_zones: compact pair x zone r heatmap (current / original)
+##   - 14_correlation_pair_zones_A: alternative, rows grouped by correlation pattern
+##   - 14_correlation_pair_zones_B: alternative, rows grouped by functional relationship
+##   - 14_correlation_overlap_tally: pattern mix by shared vs no shared function
+##   - 14_correlation_pair_synthesis: 36-pair table (r by zone, pattern, overlap)
+##   - 14_correlation_ptn_zones: trait networks by zone (|r| >= 0.3)
 ## =============================================================================
 
 library(tidyverse)
 library(vegan)
 library(corrplot)
 library(patchwork)
+library(igraph)
+library(ggraph)
+library(tidygraph)
+library(ggforce)
 
 fig_dir <- "figures"
 log_dir <- "logs"
@@ -53,28 +63,74 @@ turb <- read.csv("Turb_traits.csv") %>%
     ),
     Prop_holdfast = DW_Holdfast / DW_total,
     Prop_blades   = DW_Blades   / DW_total,
-    SA_WW = SA_cm2 / Wet_weight_g,
-    WW_H  = Wet_weight_g / Height_cm
+    DW_H  = DW_total / Height_cm
   )
 
 trait_names <- c(
-  "Height_cm", "SA_WW", "Prop_blades",
+  "Height_cm", "SA_DW", "Prop_blades", "Tooth_cm_blade",
   "Toughness_g", "DW_WW",
-  "WW_H", "Prop_holdfast", "Tensile_kg",
-  "Teeth_avg", "Tooth_cm_blade"
+  "DW_H", "Prop_holdfast", "Tensile_kg"
 )
 
 trait_labels <- c(
   Height_cm      = "Height (cm)",
-  SA_WW          = "SA:WW",
+  SA_DW          = "SA:DW",
   Prop_blades    = "Prop. blades",
   Toughness_g    = "Toughness (g)",
   DW_WW          = "DW:WW",
-  WW_H           = "WW:H",
+  DW_H           = "DW:H",
   Prop_holdfast  = "Prop. holdfast",
   Tensile_kg     = "Tensile strength (kg)",
-  Teeth_avg      = "Mean teeth",
   Tooth_cm_blade = "Teeth cm^-1 blade"
+)
+
+# Short names for the compact pair-by-zone heatmap.
+trait_labels_short <- c(
+  Height_cm      = "Height",
+  SA_DW          = "SA:DW",
+  Prop_blades    = "P.blades",
+  Toughness_g    = "Toughness",
+  DW_WW          = "DW:WW",
+  DW_H           = "DW:H",
+  Prop_holdfast  = "P.holdfast",
+  Tensile_kg     = "Tensile",
+  Tooth_cm_blade = "Tooth dens."
+)
+
+# Primary group (PTN node colour, univariate). Tooth dens. is resource
+# acquisition; DW:WW is also disturbance (see trait_functions).
+trait_group_short <- c(
+  Height_cm      = "Resource",
+  SA_DW          = "Resource",
+  Prop_blades    = "Resource",
+  Tooth_cm_blade = "Resource",
+  Toughness_g    = "Herbivory",
+  DW_WW          = "Herbivory",
+  DW_H           = "Disturbance",
+  Prop_holdfast  = "Disturbance",
+  Tensile_kg     = "Disturbance"
+)
+
+# Dual membership: a pair shares a function if the two traits intersect here.
+# DW:WW is herbivory AND disturbance.
+trait_functions <- list(
+  Height_cm      = "Resource",
+  SA_DW          = "Resource",
+  Prop_blades    = "Resource",
+  Tooth_cm_blade = "Resource",
+  Toughness_g    = "Herbivory",
+  DW_WW          = c("Herbivory", "Disturbance"),
+  DW_H           = "Disturbance",
+  Prop_holdfast  = "Disturbance",
+  Tensile_kg     = "Disturbance"
+)
+
+write_csv(
+  tibble::tibble(
+    Trait = rep(names(trait_functions), lengths(trait_functions)),
+    Function = unlist(trait_functions, use.names = FALSE)
+  ),
+  file.path(log_dir, "trait_functional_groups.csv")
 )
 
 traits_all <- turb %>%
@@ -278,7 +334,7 @@ p_cor_panels <- (p_global | p_fringe) / (p_mid | p_crest) +
   plot_annotation(
     title = "Trait correlation structure (globally z-scored traits)",
     subtitle = paste(
-      "Pearson r within each group; Fisher z tests compare zone pairs for all 45 trait pairs.",
+      "Pearson r within each group; Fisher z tests compare zone pairs for all 36 trait pairs.",
       sprintf("%d FDR-significant pairwise differences.", sum(pairwise_tests$sig, na.rm = TRUE))
     ),
     theme = theme(
@@ -780,8 +836,8 @@ p_traj_full <- wrap_plots(
   plot_annotation(
     title = "Which trait relationships clear |r| = 0.4, and in how many zones?",
     subtitle = paste(
-      sprintf("Pass 1: %d / 45 pairs clear the threshold in any zone (%d never clear).",
-              sum(pair_class$n_clear >= 1), sum(pair_class$n_clear == 0)),
+      sprintf("Pass 1: %d / %d pairs clear the threshold in any zone (%d never clear).",
+              sum(pair_class$n_clear >= 1), nrow(pair_class), sum(pair_class$n_clear == 0)),
       "Pass 2: among those, universal (3 zones), clear in 2, or clear in 1.",
       "Points colored by reef zone; grey band = weak."
     ),
@@ -935,6 +991,933 @@ p_persist <- ggplot(persist_plot_df, aes(x = col, y = row, fill = n_clear_f)) +
 
 save_fig(p_persist, "14_correlation_persistence", width = 8.5, height = 7.5)
 
+## --- F. Compact pair x zone r heatmap ---------------------------------------
+## Rows = 36 pairs; columns = Fringe, Mid, Crest; fill = signed Pearson r.
+## Descriptive categories only: not tests of whether zones differ.
+##
+## Pattern (Version A / synthesis table). |r| >= 0.3 marks a zone as "on"
+## (descriptive; no p-value). No "variable strength" class:
+##   Consistently positive = all three r > 0, and |r| >= 0.3 in at least one zone
+##   Consistently negative = all three r < 0, and |r| >= 0.3 in at least one zone
+##   Sign reversal         = mixed signs, and |r| >= 0.3 in at least one zone
+##   Consistently weak     = |r| < 0.3 in all three zones
+## Mixed signs with a tiny opposite pole still count as reversal if any zone
+## is on. Same-sign pairs with uneven magnitude still count as consistent.
+## Those cases are flagged for review; they are not tests of zone differences.
+##
+## Function (Version B / original Figure 4):
+##   Shared     = both traits belong to at least one of the same functions
+##   Trade-off  = resource acquisition vs a resistance function (growth-defense
+##                or growth-mechanical). Not assigned merely because functions
+##                differ. Resource vs DW:WW is a trade-off (tissue density vs
+##                growth); DW:WW is dual and does not share Resource.
+##   Distinct   = different roles, no allocation trade-off claimed
+##                (Toughness vs exclusive disturbance traits)
+## Original Figure 4 is preserved. A and B are comparison alternatives.
+
+r_flex <- 0.3
+group_rank <- c(Resource = 1L, Herbivory = 2L, Disturbance = 3L)
+trait_rank <- setNames(seq_along(trait_names), trait_names)
+
+pair_func <- purrr::map2_dfr(pairwise_r$trait1, pairwise_r$trait2, function(t1, t2) {
+  f1 <- trait_functions[[t1]]
+  f2 <- trait_functions[[t2]]
+  shared <- intersect(f1, f2)
+  has_res  <- "Resource" %in% f1 || "Resource" %in% f2
+  has_herb <- "Herbivory" %in% f1 || "Herbivory" %in% f2
+  has_dist <- "Disturbance" %in% f1 || "Disturbance" %in% f2
+  func_role <- if (length(shared) > 0L) {
+    "Shared"
+  } else if (has_res && (has_herb || has_dist)) {
+    "Trade-off"
+  } else if (has_herb && has_dist) {
+    "Different"
+  } else {
+    "Unclear"
+  }
+  if (length(shared) > 0L) {
+    g <- shared[which.min(group_rank[shared])]
+    tibble(g1 = g, g2 = g, same_function = TRUE, func_role = func_role)
+  } else {
+    ord <- names(sort(group_rank[c(f1[[1]], f2[[1]])]))
+    tibble(g1 = ord[[1]], g2 = ord[[2]], same_function = FALSE, func_role = func_role)
+  }
+})
+
+pair_zone_base <- pairwise_r %>%
+  bind_cols(pair_func) %>%
+  mutate(
+    pair = paste(unname(trait_labels_short[trait1]),
+                 unname(trait_labels_short[trait2]), sep = " / "),
+    absF = abs(r_Fringe),
+    absM = abs(r_Mid),
+    absC = abs(r_Crest),
+    max_abs = pmax(absF, absM, absC),
+    mean_r = (r_Fringe + r_Mid + r_Crest) / 3,
+    F_on = absF >= r_flex,
+    M_on = absM >= r_flex,
+    C_on = absC >= r_flex,
+    n_present = F_on + M_on + C_on,
+    has_pos = (F_on & r_Fringe > 0) | (M_on & r_Mid > 0) | (C_on & r_Crest > 0),
+    has_neg = (F_on & r_Fringe < 0) | (M_on & r_Mid < 0) | (C_on & r_Crest < 0),
+    reversal_strict = has_pos & has_neg,
+    same_sign = (r_Fringe > 0 & r_Mid > 0 & r_Crest > 0) |
+      (r_Fringe < 0 & r_Mid < 0 & r_Crest < 0),
+    mixed_raw = (r_Fringe > 0 | r_Mid > 0 | r_Crest > 0) &
+      (r_Fringe < 0 | r_Mid < 0 | r_Crest < 0),
+    g_lo = unname(group_rank[g1]),
+    g_hi = unname(group_rank[g2]),
+    func_cat = paste(g1, g2, sep = "-"),
+    zones_on = paste0(ifelse(F_on, "F", ""), ifelse(M_on, "M", ""), ifelse(C_on, "C", "")),
+    band = factor(
+      dplyr::case_when(
+        n_present == 0 ~ "Weak",
+        mixed_raw ~ "Rev",
+        r_Fringe > 0 ~ "Pos",
+        TRUE ~ "Neg"
+      ),
+      levels = c("Pos", "Neg", "Rev", "Weak")
+    ),
+    band_A = factor(
+      dplyr::case_when(
+        as.character(band) == "Pos" ~ "Consistently positive",
+        as.character(band) == "Neg" ~ "Consistently negative",
+        as.character(band) == "Rev" ~ "Sign reversal",
+        TRUE ~ "Consistently weak"
+      ),
+      levels = c(
+        "Consistently positive",
+        "Consistently negative",
+        "Sign reversal",
+        "Consistently weak"
+      )
+    ),
+    reversal = as.character(band) == "Rev",
+    func_B = factor(
+      dplyr::recode(as.character(func_role), Different = "Distinct"),
+      levels = c("Shared", "Trade-off", "Distinct", "Unclear")
+    ),
+    pattern_flag = dplyr::case_when(
+      mixed_raw & n_present == 0 ~
+        "weak_mixed_sign: all |r| < 0.3 so Weak, signs not uniform",
+      mixed_raw & n_present > 0 & !reversal_strict ~
+        "reversal_by_sign: mixed signs, but opposite pole |r| < 0.3",
+      same_sign & n_present > 0 & n_present < 3 ~
+        "consistent_uneven: same sign, but not all |r| >= 0.3",
+      TRUE ~ NA_character_
+    ),
+    func_flag = dplyr::case_when(
+      func_role == "Different" ~
+        "Toughness vs disturbance: distinct roles; no allocation trade-off claimed",
+      func_role == "Trade-off" & g1 == "Resource" & g2 == "Herbivory" &
+        (trait1 == "DW_WW" | trait2 == "DW_WW") ~
+        "Resource vs DW:WW: trade-off (tissue density vs growth); DW:WW is also disturbance",
+      TRUE ~ NA_character_
+    )
+  )
+
+stopifnot(nrow(pair_zone_base) == 36L, dplyr::n_distinct(pair_zone_base$pair) == 36L)
+
+theme_pair_hm <- function() {
+  theme_minimal(base_size = 6) +
+    theme(
+      panel.grid = element_blank(),
+      panel.spacing.y = unit(4, "pt"),
+      strip.text.y = element_text(size = 6, face = "bold", angle = 270),
+      strip.background = element_rect(fill = "grey92", color = NA),
+      axis.text.x = element_text(size = 6, color = "black", angle = 45,
+                                 hjust = 1, vjust = 1),
+      axis.text.y = element_text(size = 5, color = "grey15"),
+      axis.ticks = element_blank(),
+      legend.position = "bottom",
+      legend.title = element_text(size = 6),
+      legend.text = element_text(size = 5.5),
+      legend.key.height = unit(5, "pt"),
+      legend.key.width = unit(22, "pt"),
+      legend.margin = margin(0, 0, 0, 0),
+      legend.box.margin = margin(-4, 0, 0, 0),
+      plot.margin = margin(2, 4, 2, 2)
+    )
+}
+
+plot_pair_heatmap <- function(pz, facet_var, strip_labels = NULL) {
+  pz <- pz %>%
+    mutate(pair = factor(pair, levels = rev(unique(as.character(pair)))))
+  stopifnot(nlevels(pz$pair) == 36L)
+  long <- pz %>%
+    pivot_longer(
+      cols = c(r_Fringe, r_Mid, r_Crest),
+      names_to = "zone",
+      values_to = "r",
+      names_prefix = "r_"
+    ) %>%
+    mutate(zone = factor(zone, levels = c("Fringe", "Mid", "Crest")))
+  p <- ggplot(long, aes(x = zone, y = pair, fill = r)) +
+    geom_tile(color = "white", linewidth = 0.15) +
+    scale_fill_gradient2(
+      low = "#B2182B", mid = "white", high = "#2166AC",
+      midpoint = 0, limits = c(-1, 1), breaks = c(-1, 0, 1),
+      name = "r"
+    ) +
+    scale_x_discrete(expand = c(0, 0)) +
+    scale_y_discrete(expand = c(0, 0))
+  facet_form <- stats::reformulate(".", facet_var)
+  if (is.null(strip_labels)) {
+    p <- p + facet_grid(facet_form, scales = "free_y", space = "free_y")
+  } else {
+    p <- p + facet_grid(facet_form, scales = "free_y", space = "free_y",
+                        labeller = as_labeller(strip_labels))
+  }
+  p +
+    labs(x = NULL, y = NULL) +
+    theme_pair_hm() +
+    guides(fill = guide_colorbar(title.position = "left", title.vjust = 0.8,
+                                 barheight = unit(5, "pt"), barwidth = unit(60, "pt")))
+}
+
+## Original Figure 4 (function-first, existing labels). Do not overwrite with A/B.
+pair_zone <- pair_zone_base %>%
+  mutate(
+    func_role = factor(
+      func_role,
+      levels = c("Shared", "Trade-off", "Different", "Unclear")
+    )
+  ) %>%
+  droplevels() %>%
+  arrange(func_role, band, trait_rank[trait1], trait_rank[trait2])
+
+p_pair_zone <- plot_pair_heatmap(pair_zone, "func_role")
+save_fig(p_pair_zone, "14_correlation_pair_zones", width = 3, height = 4.6)
+
+## Version A: observed correlation pattern.
+pair_zone_A <- pair_zone_base %>%
+  arrange(
+    band_A,
+    dplyr::desc(abs(r_Fringe) + abs(r_Mid) + abs(r_Crest)),
+    trait_rank[trait1], trait_rank[trait2]
+  )
+p_pair_zone_A <- plot_pair_heatmap(
+  pair_zone_A, "band_A",
+  strip_labels = c(
+    "Consistently positive" = "Pos.",
+    "Consistently negative" = "Neg.",
+    "Sign reversal" = "Rev",
+    "Consistently weak" = "Weak"
+  )
+)
+save_fig(p_pair_zone_A, "14_correlation_pair_zones_A", width = 3, height = 4.6)
+
+## Version B: functional relationship, then Version A pattern within group.
+pair_zone_B <- pair_zone_base %>%
+  mutate(func_B = droplevels(func_B)) %>%
+  arrange(
+    func_B,
+    band_A,
+    dplyr::desc(same_sign),
+    dplyr::desc(mean_r),
+    trait_rank[trait1], trait_rank[trait2]
+  )
+p_pair_zone_B <- plot_pair_heatmap(pair_zone_B, "func_B")
+save_fig(p_pair_zone_B, "14_correlation_pair_zones_B", width = 3, height = 4.6)
+
+write_csv(
+  pair_zone_base %>%
+    dplyr::select(pair, trait1, trait2, func_role, func_B, func_cat, same_function,
+                  band, band_A, same_sign, reversal, mixed_raw, n_present, zones_on,
+                  r_Fringe, r_Mid, r_Crest, pattern_flag, func_flag),
+  file.path(log_dir, "correlation_structure_pair_zone_heatmap.csv")
+)
+
+cat("\n----- Figure 4 alternatives: pattern counts -----\n")
+print(pair_zone_A %>% count(band_A))
+cat("\n----- Figure 4 alternatives: function x pattern -----\n")
+print(pair_zone_B %>% count(func_B, band_A))
+cat("\n----- Ambiguous / flagged classifications -----\n")
+flags <- pair_zone_base %>%
+  dplyr::filter(!is.na(pattern_flag) | !is.na(func_flag)) %>%
+  dplyr::select(pair, band_A, func_B, r_Fringe, r_Mid, r_Crest,
+                pattern_flag, func_flag)
+print(flags, n = Inf, width = Inf)
+stopifnot(
+  nrow(pair_zone_A) == 36L, dplyr::n_distinct(pair_zone_A$pair) == 36L,
+  nrow(pair_zone_B) == 36L, dplyr::n_distinct(pair_zone_B$pair) == 36L
+)
+cat(sprintf("Pair x zone heatmaps: %d pairs each (original + A + B).\n",
+            nrow(pair_zone_base)))
+
+## --- F2. Tally: correlation pattern by functional overlap ---------------------
+## Two overlap groups (not trade-off status):
+##   Shared function    = traits share at least one assigned function (n = 13)
+##   No shared function = no function in common (n = 23)
+## Pattern uses the same descriptive |r| >= 0.3 rules as Version A (not tests).
+
+overlap_levels <- c("Shared function", "No shared function")
+pattern_levels <- c(
+  "Consistently positive",
+  "Consistently negative",
+  "Sign reversal",
+  "Consistently weak"
+)
+pattern_labels <- setNames(pattern_levels, pattern_levels)
+pattern_cols <- c(
+  "Consistently positive" = "#2166AC",
+  "Consistently negative" = "#B2182B",
+  "Sign reversal" = "#D55E00",
+  "Consistently weak" = "#999999"
+)
+
+overlap_pairs <- pair_zone_base %>%
+  mutate(
+    overlap = factor(
+      ifelse(same_function, "Shared function", "No shared function"),
+      levels = overlap_levels
+    ),
+    pattern = factor(as.character(band_A), levels = pattern_levels)
+  )
+stopifnot(
+  nrow(overlap_pairs) == 36L,
+  dplyr::n_distinct(overlap_pairs$pair) == 36L,
+  sum(overlap_pairs$overlap == "Shared function") == 13L,
+  sum(overlap_pairs$overlap == "No shared function") == 23L
+)
+
+tally_full <- tidyr::expand_grid(
+  overlap = factor(overlap_levels, levels = overlap_levels),
+  pattern = factor(pattern_levels, levels = pattern_levels)
+) %>%
+  dplyr::left_join(
+    overlap_pairs %>% count(overlap, pattern, name = "n"),
+    by = c("overlap", "pattern")
+  ) %>%
+  mutate(n = dplyr::coalesce(n, 0L)) %>%
+  group_by(overlap) %>%
+  mutate(
+    n_group = sum(n),
+    pct = ifelse(n_group > 0, 100 * n / n_group, 0)
+  ) %>%
+  ungroup()
+
+tally_wide <- tally_full %>%
+  dplyr::select(overlap, pattern, n) %>%
+  tidyr::pivot_wider(names_from = pattern, values_from = n) %>%
+  mutate(Total = rowSums(dplyr::across(dplyr::all_of(pattern_levels))))
+col_tot <- tally_wide %>%
+  dplyr::summarise(
+    overlap = "Total",
+    dplyr::across(dplyr::all_of(c(pattern_levels, "Total")), sum)
+  )
+tally_table <- bind_rows(tally_wide, col_tot)
+stopifnot(
+  all(tally_wide$Total == c(13L, 23L)),
+  tally_table$Total[tally_table$overlap == "Total"] == 36L
+)
+
+write_csv(tally_table, file.path(log_dir, "correlation_structure_overlap_tally.csv"))
+write_csv(
+  overlap_pairs %>%
+    dplyr::select(overlap, pattern, pair, trait1, trait2,
+                  r_Fringe, r_Mid, r_Crest, same_function, pattern_flag) %>%
+    arrange(overlap, pattern, pair),
+  file.path(log_dir, "correlation_structure_overlap_pairs.csv")
+)
+
+cat("\n----- Overlap x pattern tally -----\n")
+print(tally_table)
+cat("\n----- Pairs in each cell -----\n")
+overlap_pairs %>%
+  arrange(overlap, pattern, pair) %>%
+  group_by(overlap, pattern) %>%
+  summarise(pairs = paste(pair, collapse = "; "), .groups = "drop") %>%
+  print(n = Inf, width = Inf)
+
+bar_df <- tally_full %>%
+  mutate(
+    overlap_lab = factor(
+      paste0(as.character(overlap), "\n(n = ", n_group, ")"),
+      levels = paste0(overlap_levels, "\n(n = ", c(13L, 23L), ")")
+    ),
+    pattern_stack = factor(pattern, levels = rev(pattern_levels)),
+    seg_lab = ifelse(n == 0L, "", sprintf("%d (%.0f%%)", n, pct))
+  )
+
+p_overlap_bar <- ggplot(bar_df, aes(x = overlap_lab, y = n, fill = pattern_stack)) +
+  geom_col(position = "fill", width = 0.62, color = "white", linewidth = 0.4) +
+  geom_text(
+    aes(label = seg_lab),
+    position = position_fill(vjust = 0.5),
+    size = 3.1, color = "grey10", lineheight = 0.9
+  ) +
+  scale_fill_manual(
+    values = pattern_cols,
+    breaks = pattern_levels,
+    labels = unname(pattern_labels[pattern_levels]),
+    name = NULL,
+    drop = FALSE
+  ) +
+  scale_y_continuous(labels = function(x) paste0(100 * x, "%"),
+                     expand = c(0, 0), breaks = c(0, 0.25, 0.5, 0.75, 1)) +
+  labs(
+    title = "Correlation-pattern mix by functional overlap",
+    subtitle = paste(
+      "Same sign = consistent if any |r| >= 0.3; mixed signs = reversal if any |r| >= 0.3.\n",
+      "Shared function = at least one assigned function in common."
+    ),
+    x = NULL, y = "Percent of pairs in group"
+  ) +
+  theme_classic(base_size = 11) +
+  theme(
+    plot.title = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(size = 8.5, color = "grey30", lineheight = 1.05),
+    legend.position = "bottom",
+    legend.text = element_text(size = 9),
+    axis.text = element_text(color = "black"),
+    axis.line.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )
+
+tbl_long <- tally_table %>%
+  mutate(row = factor(overlap, levels = rev(c(overlap_levels, "Total")))) %>%
+  tidyr::pivot_longer(
+    cols = c(all_of(pattern_levels), "Total"),
+    names_to = "col", values_to = "n"
+  ) %>%
+  mutate(
+    col = factor(col, levels = c(pattern_levels, "Total"),
+                 labels = c(unname(pattern_labels), "Total")),
+    fontface = ifelse(row == "Total" | col == "Total", "bold", "plain")
+  )
+
+p_overlap_tbl <- ggplot(tbl_long, aes(x = col, y = row, label = n)) +
+  geom_tile(fill = "white", color = "grey80", linewidth = 0.4) +
+  geom_text(aes(fontface = fontface), size = 3.4, color = "grey10") +
+  scale_x_discrete(position = "top", expand = c(0, 0)) +
+  scale_y_discrete(expand = c(0, 0)) +
+  labs(x = NULL, y = NULL, title = "Counts") +
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.title = element_text(face = "bold", size = 11, hjust = 0),
+    panel.grid = element_blank(),
+    axis.text.x = element_text(color = "black", size = 8.5, face = "bold"),
+    axis.text.y = element_text(color = "black", size = 9),
+    axis.ticks = element_blank()
+  )
+
+p_overlap <- p_overlap_bar / p_overlap_tbl +
+  plot_layout(heights = c(1.55, 1))
+
+save_fig(p_overlap, "14_correlation_overlap_tally", width = 7.2, height = 5.4)
+
+## --- F3. 36-pair synthesis table ---------------------------------------------
+## One row per unique pair. r values come from pairwise_r (not re-rounded
+## source data). Pattern and overlap reuse overlap_pairs / pair_zone_base.
+## Biological interpretations are hypothesized categories, not demonstrated
+## mechanisms. Only the five category labels are shown.
+## Sign reversal is always Environmental context (the relationship changes
+## among zones). Consistently weak is always Weak or indirect coupling.
+
+synth_cats <- c(
+  "Allometry",
+  "Allocation trade-offs",
+  "Shared structural or functional demands",
+  "Environmental context",
+  "Weak or indirect coupling"
+)
+synth_interp <- tibble::tribble(
+  ~pair, ~Interpretation,
+  "P.blades / DW:H", "Allometry",
+  "SA:DW / Tensile", "Shared structural or functional demands",
+  "Height / DW:WW", "Allometry",
+  "P.blades / P.holdfast", "Allocation trade-offs",
+  "SA:DW / DW:H", "Allometry",
+  "SA:DW / DW:WW", "Allometry",
+  "Height / P.holdfast", "Environmental context",
+  "DW:WW / Tensile", "Shared structural or functional demands",
+  "SA:DW / Tooth dens.", "Shared structural or functional demands",
+  "Height / Tensile", "Environmental context",
+  "Tooth dens. / DW:WW", "Weak or indirect coupling",
+  "Height / SA:DW", "Allometry",
+  "DW:WW / P.holdfast", "Environmental context",
+  "Height / Tooth dens.", "Environmental context",
+  "P.holdfast / Tensile", "Environmental context",
+  "Tooth dens. / DW:H", "Environmental context",
+  "Tooth dens. / Tensile", "Environmental context",
+  "DW:WW / DW:H", "Environmental context",
+  "DW:H / P.holdfast", "Environmental context",
+  "Tooth dens. / P.holdfast", "Environmental context",
+  "P.blades / DW:WW", "Environmental context",
+  "Height / P.blades", "Environmental context",
+  "SA:DW / P.blades", "Weak or indirect coupling",
+  "Toughness / DW:WW", "Weak or indirect coupling",
+  "Toughness / DW:H", "Weak or indirect coupling",
+  "DW:H / Tensile", "Weak or indirect coupling",
+  "SA:DW / Toughness", "Weak or indirect coupling",
+  "Toughness / Tensile", "Weak or indirect coupling",
+  "Toughness / P.holdfast", "Weak or indirect coupling",
+  "SA:DW / P.holdfast", "Weak or indirect coupling",
+  "Tooth dens. / Toughness", "Weak or indirect coupling",
+  "P.blades / Tensile", "Weak or indirect coupling",
+  "Height / Toughness", "Weak or indirect coupling",
+  "Height / DW:H", "Weak or indirect coupling",
+  "P.blades / Toughness", "Weak or indirect coupling",
+  "P.blades / Tooth dens.", "Weak or indirect coupling"
+)
+stopifnot(
+  nrow(synth_interp) == 36L,
+  dplyr::n_distinct(synth_interp$pair) == 36L,
+  all(synth_interp$Interpretation %in% synth_cats)
+)
+
+synth <- overlap_pairs %>%
+  transmute(
+    pair,
+    trait1, trait2,
+    shared = ifelse(same_function, "Yes", "No"),
+    r_Fringe, r_Mid, r_Crest,
+    pattern = factor(as.character(pattern), levels = pattern_levels),
+    pattern_lab = factor(as.character(pattern), levels = pattern_levels),
+    pattern_detail = as.character(pattern),
+    pattern_flag
+  ) %>%
+  arrange(pattern_lab, desc(abs(r_Fringe) + abs(r_Mid) + abs(r_Crest)), pair) %>%
+  dplyr::left_join(synth_interp, by = "pair") %>%
+  mutate(
+    Interpretation = dplyr::case_when(
+      as.character(pattern_lab) == "Sign reversal" ~ "Environmental context",
+      as.character(pattern_lab) == "Consistently weak" ~ "Weak or indirect coupling",
+      TRUE ~ Interpretation
+    )
+  )
+stopifnot(nrow(synth) == 36L, all(!is.na(synth$Interpretation)))
+
+src_check <- pairwise_r %>%
+  mutate(pair = paste(unname(trait_labels_short[trait1]),
+                      unname(trait_labels_short[trait2]), sep = " / ")) %>%
+  dplyr::select(pair, src_F = r_Fringe, src_M = r_Mid, src_C = r_Crest)
+r_join <- synth %>%
+  dplyr::left_join(src_check, by = "pair")
+r_ok <- isTRUE(all.equal(r_join$r_Fringe, r_join$src_F)) &&
+  isTRUE(all.equal(r_join$r_Mid, r_join$src_M)) &&
+  isTRUE(all.equal(r_join$r_Crest, r_join$src_C))
+if (!r_ok) {
+  warning("Synthesis table r values do not match pairwise_r.")
+}
+
+synth_tally <- synth %>%
+  count(pattern_lab, shared, name = "n") %>%
+  tidyr::complete(pattern_lab, shared = c("Yes", "No"), fill = list(n = 0L))
+cat("\n----- Synthesis table tally (pattern x shared function) -----\n")
+print(synth_tally %>% tidyr::pivot_wider(names_from = shared, values_from = n) %>%
+        mutate(Total = Yes + No))
+
+overlap_tally_from_synth <- synth %>%
+  mutate(overlap = ifelse(shared == "Yes", "Shared function", "No shared function")) %>%
+  count(overlap, pattern, name = "n") %>%
+  tidyr::complete(overlap, pattern, fill = list(n = 0L))
+tally_compare <- tally_full %>%
+  dplyr::select(overlap, pattern, n_tally = n) %>%
+  dplyr::left_join(overlap_tally_from_synth, by = c("overlap", "pattern"))
+if (any(tally_compare$n_tally != tally_compare$n)) {
+  warning("Synthesis table tally disagrees with overlap tally.")
+  print(tally_compare)
+} else {
+  cat("Synthesis table agrees with overlap tally (36 pairs; no discrepancies).\n")
+}
+
+stopifnot(
+  nrow(synth) == 36L,
+  dplyr::n_distinct(synth$pair) == 36L,
+  all(synth$shared %in% c("Yes", "No")),
+  all(!is.na(synth$pattern)),
+  sum(synth$shared == "Yes") == 13L,
+  sum(synth$shared == "No") == 23L
+)
+
+write_csv(
+  synth %>%
+    dplyr::select(
+      `Trait pair` = pair,
+      `Shared function` = shared,
+      `Fringe r` = r_Fringe,
+      `Mid r` = r_Mid,
+      `Crest r` = r_Crest,
+      `Descriptive relationship pattern` = pattern_detail,
+      `Biological interpretation` = Interpretation
+    ),
+  file.path(log_dir, "correlation_structure_pair_synthesis.csv")
+)
+
+synth <- synth %>%
+  mutate(y = factor(pair, levels = rev(as.character(pair))))
+
+col_levels <- c(
+  "Trait pair",
+  "Shared\nfunction?",
+  "Fringe r",
+  "Mid r",
+  "Crest r",
+  "Relationship\npattern",
+  "Biological\ninterpretation"
+)
+col_df <- tibble(
+  x = col_levels,
+  w = c(2.08, 0.68, 0.58, 0.52, 0.58, 1.18, 1.80)
+) %>%
+  mutate(
+    xmax = cumsum(w),
+    xmin = xmax - w,
+    xmid = (xmin + xmax) / 2
+  )
+
+pattern_disp <- c(
+  "Consistently positive" = "Consistently\npositive",
+  "Consistently negative" = "Consistently\nnegative",
+  "Sign reversal" = "Sign reversal",
+  "Consistently weak" = "Consistently\nweak"
+)
+interp_disp <- c(
+  "Allometry" = "Allometry",
+  "Allocation trade-offs" = "Allocation\ntrade-offs",
+  "Shared structural or functional demands" = "Shared structural or\nfunctional demands",
+  "Environmental context" = "Environmental\ncontext",
+  "Weak or indirect coupling" = "Weak or indirect\ncoupling"
+)
+
+text_cells <- bind_rows(
+  tibble(x = "Trait pair", y = synth$y, lab = synth$pair,
+         pattern_lab = synth$pattern_lab),
+  tibble(x = "Shared\nfunction?", y = synth$y, lab = synth$shared,
+         pattern_lab = synth$pattern_lab),
+  tibble(x = "Relationship\npattern", y = synth$y,
+         lab = unname(pattern_disp[synth$pattern_detail]),
+         pattern_lab = synth$pattern_lab),
+  tibble(x = "Biological\ninterpretation", y = synth$y,
+         lab = unname(interp_disp[synth$Interpretation]),
+         pattern_lab = synth$pattern_lab)
+) %>%
+  dplyr::left_join(col_df, by = "x")
+
+r_cells <- synth %>%
+  tidyr::pivot_longer(
+    cols = c(r_Fringe, r_Mid, r_Crest),
+    names_to = "r_col", values_to = "r"
+  ) %>%
+  mutate(
+    x = dplyr::recode(r_col, r_Fringe = "Fringe r", r_Mid = "Mid r", r_Crest = "Crest r"),
+    lab = sprintf("%.2f", r),
+    txt = ifelse(abs(r) >= 0.55, "white", "grey10")
+  ) %>%
+  dplyr::left_join(col_df, by = "x")
+
+bg_cells <- tidyr::expand_grid(x = col_levels, y = synth$y) %>%
+  dplyr::left_join(
+    tibble(y = synth$y, pattern_lab = synth$pattern_lab, shared = synth$shared),
+    by = "y"
+  ) %>%
+  dplyr::left_join(col_df, by = "x")
+
+p_synth <- ggplot() +
+  geom_tile(
+    data = bg_cells,
+    aes(x = xmid, y = y, width = w, height = 1),
+    fill = "white", color = "grey88", linewidth = 0.25
+  ) +
+  geom_tile(
+    data = dplyr::filter(bg_cells, x == "Shared\nfunction?", shared == "Yes"),
+    aes(x = xmid, y = y, width = w, height = 1),
+    fill = "grey94", color = "grey88", linewidth = 0.25
+  ) +
+  geom_tile(
+    data = r_cells,
+    aes(x = xmid, y = y, width = w, height = 1, fill = r),
+    color = "white", linewidth = 0.25
+  ) +
+  geom_text(
+    data = dplyr::filter(text_cells, x != "Biological\ninterpretation"),
+    aes(x = xmid, y = y, label = lab),
+    size = 2.45, color = "grey10", lineheight = 0.92
+  ) +
+  geom_text(
+    data = dplyr::filter(text_cells, x == "Biological\ninterpretation"),
+    aes(x = xmid, y = y, label = lab),
+    size = 2.15, color = "grey10", lineheight = 0.92, hjust = 0.5
+  ) +
+  geom_text(data = r_cells, aes(x = xmid, y = y, label = lab, color = txt),
+            size = 2.5, fontface = "bold", show.legend = FALSE) +
+  scale_fill_gradient2(
+    low = "#B2182B", mid = "white", high = "#2166AC",
+    midpoint = 0, limits = c(-1, 1), breaks = c(-1, 0, 1),
+    name = "r"
+  ) +
+  scale_color_identity() +
+  scale_x_continuous(
+    breaks = col_df$xmid, labels = col_df$x,
+    expand = c(0, 0), position = "top"
+  ) +
+  scale_y_discrete(expand = c(0, 0), drop = TRUE) +
+  coord_cartesian(xlim = c(min(col_df$xmin), max(col_df$xmax)), clip = "off") +
+  facet_grid(pattern_lab ~ ., scales = "free_y", space = "free_y") +
+  labs(
+    x = NULL, y = NULL,
+    title = "Trait-pair correlations across reef zones",
+    caption = paste0(
+      "Consistently positive / negative: same sign in all three zones, with |r| >= 0.3 in at least one zone. ",
+      "Sign reversal: mixed signs, with |r| >= 0.3 in at least one zone.\n",
+      "Consistently weak: |r| < 0.3 in all three zones. ",
+      "Shared function = Yes if traits share at least one assigned role. ",
+      "Categories are descriptive; they are not tests of whether zones differ. ",
+      "Sign reversal is treated as environmental context; consistently weak as weak or indirect coupling. ",
+      "Biological interpretations are hypothesized categories, not demonstrated mechanisms."
+    )
+  ) +
+  theme_minimal(base_size = 8) +
+  theme(
+    panel.grid = element_blank(),
+    panel.background = element_rect(fill = NA, color = NA),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 1.15),
+    panel.spacing.y = unit(6, "pt"),
+    strip.text = element_blank(),
+    strip.background = element_blank(),
+    axis.text.y = element_blank(),
+    axis.text.x = element_text(size = 7.5, face = "bold", color = "black",
+                               lineheight = 0.95),
+    axis.ticks = element_blank(),
+    legend.position = "bottom",
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 7.5),
+    legend.key.height = unit(7, "pt"),
+    legend.key.width = unit(22, "pt"),
+    plot.title = element_text(face = "bold", size = 12),
+    plot.caption = element_text(size = 7, color = "grey30", hjust = 0,
+                                lineheight = 1.15),
+    plot.margin = margin(6, 8, 10, 6)
+  ) +
+  guides(fill = guide_colorbar(title.position = "left", title.vjust = 0.8,
+                               barheight = unit(7, "pt"), barwidth = unit(70, "pt")))
+
+save_fig(p_synth, "14_correlation_pair_synthesis", width = 8.6, height = 11.2)
+
+## --- G. Trait networks by zone ------------------------------------------------
+## Same cutoff as the pair table: draw an edge in a zone if |r| >= 0.3 there.
+## Colour = sign of r in that zone. Weak cells (|r| < 0.3) are omitted.
+## Node size = degree. Same circular layout in every zone.
+
+r_ptn <- 0.3
+n_trait <- length(trait_names)
+n_possible <- n_trait * (n_trait - 1L) / 2L
+
+ptn_edges <- pairwise_r %>%
+  tidyr::pivot_longer(
+    cols = c(r_Fringe, r_Mid, r_Crest),
+    names_to = "zone",
+    values_to = "r",
+    names_prefix = "r_"
+  ) %>%
+  mutate(
+    keep = abs(r) >= r_ptn,
+    zone = factor(zone, levels = zones),
+    from = trait1,
+    to = trait2
+  )
+
+# Fixed circular positions (functional-group order), shared across panels.
+theta <- pi / 2 - 2 * pi * (seq_len(n_trait) - 1) / n_trait
+ptn_nodes <- tibble(
+  name  = trait_names,
+  short = unname(trait_labels_short[trait_names]),
+  group = vapply(
+    trait_names,
+    function(nm) paste(trait_functions[[nm]], collapse = "+"),
+    character(1)
+  ),
+  x = cos(theta),
+  y = sin(theta),
+  lx = 1.38 * cos(theta),
+  ly = 1.38 * sin(theta),
+  hjust = ifelse(cos(theta) > 0.08, 0, ifelse(cos(theta) < -0.08, 1, 0.5)),
+  vjust = ifelse(sin(theta) > 0.08, 0, ifelse(sin(theta) < -0.08, 1, 0.5))
+)
+
+ptn_node_metrics <- purrr::map_dfr(zones, function(z) {
+  ed <- ptn_edges %>% dplyr::filter(zone == z, keep)
+  deg <- setNames(integer(n_trait), trait_names)
+  if (nrow(ed) > 0) {
+    tab <- table(c(ed$from, ed$to))
+    deg[names(tab)] <- as.integer(tab)
+  }
+  tibble(
+    zone = z,
+    trait = trait_names,
+    short = unname(trait_labels_short[trait_names]),
+    group = vapply(
+      trait_names,
+      function(nm) paste(trait_functions[[nm]], collapse = "+"),
+      character(1)
+    ),
+    degree = unname(deg)
+  )
+})
+
+ptn_graph_metrics <- ptn_node_metrics %>%
+  group_by(zone) %>%
+  summarise(
+    n_nodes = n(),
+    n_edges = sum(degree) / 2,
+    edge_density = n_edges / n_possible,
+    mean_degree = mean(degree),
+    hub = paste(short[degree == max(degree) & degree > 0], collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  mutate(zone = factor(zone, levels = zones))
+
+write_csv(ptn_node_metrics, file.path(log_dir, "correlation_structure_ptn_node_degree.csv"))
+write_csv(ptn_graph_metrics, file.path(log_dir, "correlation_structure_ptn_metrics.csv"))
+print(ptn_graph_metrics)
+print(ptn_edges %>% filter(keep) %>% count(zone))
+
+group_cols <- c(
+  Resource    = "#009E73",
+  Herbivory   = "#E69F00",
+  Disturbance = "#56B4E9"
+)
+edge_cols <- c(negative = "#B2182B", positive = "#2166AC")
+
+# Node radius in data units. Single-function traits are full circles;
+# dual-function traits (DW:WW) are split pies.
+ptn_radius <- function(degree) 0.065 + 0.013 * degree
+
+ptn_wedges <- function(nd) {
+  if (nrow(nd) == 0L) {
+    return(tibble(x = numeric(), y = numeric(), r = numeric(),
+                  fill_g = factor(levels = names(group_cols)),
+                  start = numeric(), end = numeric()))
+  }
+  purrr::map_dfr(seq_len(nrow(nd)), function(i) {
+    funs <- trait_functions[[nd$name[i]]]
+    funs <- funs[order(unname(group_rank[funs]))]
+    n <- length(funs)
+    tibble(
+      x = nd$x[i], y = nd$y[i], r = nd$r[i],
+      fill_g = factor(funs, levels = names(group_cols)),
+      start = (seq_len(n) - 1L) / n * 2 * pi,
+      end = seq_len(n) / n * 2 * pi
+    )
+  })
+}
+
+make_ptn_panel <- function(zone_name) {
+  ed <- ptn_edges %>%
+    dplyr::filter(zone == zone_name, keep) %>%
+    transmute(
+      from, to, r,
+      abs_r = abs(r),
+      sign = ifelse(r > 0, "positive", "negative")
+    )
+  nd <- ptn_nodes %>%
+    left_join(
+      ptn_node_metrics %>%
+        dplyr::filter(zone == zone_name) %>%
+        dplyr::select(name = trait, degree),
+      by = "name"
+    ) %>%
+    mutate(
+      r = ptn_radius(degree),
+      n_fun = lengths(trait_functions[name]),
+      fill_g = factor(
+        vapply(name, function(nm) trait_functions[[nm]][[1]], character(1)),
+        levels = names(group_cols)
+      )
+    )
+  nd_single <- dplyr::filter(nd, n_fun == 1L)
+  nd_dual   <- dplyr::filter(nd, n_fun > 1L)
+  wedges    <- ptn_wedges(nd_dual)
+  met <- ptn_graph_metrics %>% dplyr::filter(zone == zone_name)
+  g <- tbl_graph(nodes = nd, edges = ed, directed = FALSE)
+  ttl <- sprintf("%s   %d pairs |r| >= 0.3", zone_name, nrow(ed))
+
+  p <- ggraph(g, layout = "manual", x = nd$x, y = nd$y)
+  if (nrow(ed) > 0) {
+    p <- p + geom_edge_arc(
+      aes(width = abs_r, colour = sign),
+      strength = 0.14, alpha = 0.85, lineend = "round"
+    )
+  }
+  if (nrow(wedges) > 0) {
+    p <- p + geom_arc_bar(
+      data = wedges,
+      aes(x0 = x, y0 = y, r0 = 0, r = r, start = start, end = end, fill = fill_g),
+      colour = NA, inherit.aes = FALSE
+    )
+  }
+  p +
+    scale_edge_colour_manual(values = edge_cols, guide = "none") +
+    scale_edge_width(range = c(0.4, 2.0), limits = c(0.3, 1), guide = "none") +
+    geom_circle(
+      data = nd_single,
+      aes(x0 = x, y0 = y, r = r, fill = fill_g),
+      colour = "grey20", linewidth = 0.35, inherit.aes = FALSE
+    ) +
+    geom_circle(
+      data = nd_dual,
+      aes(x0 = x, y0 = y, r = r),
+      fill = NA, colour = "grey20", linewidth = 0.35, inherit.aes = FALSE
+    ) +
+    geom_text(
+      data = nd, aes(x = lx, y = ly, label = short, hjust = hjust, vjust = vjust),
+      size = 2.2, color = "grey15"
+    ) +
+    scale_fill_manual(values = group_cols, guide = "none", drop = FALSE) +
+    coord_equal(xlim = c(-1.85, 1.85), ylim = c(-1.85, 1.85), expand = FALSE) +
+    labs(title = ttl) +
+    theme_void(base_size = 8) +
+    theme(
+      plot.title = element_text(face = "bold", size = 8, hjust = 0.5,
+                                margin = margin(b = 2)),
+      legend.position = "none",
+      plot.margin = margin(4, 6, 2, 6)
+    )
+}
+
+ptn_panels <- lapply(zones, make_ptn_panel)
+
+key_df <- tibble(
+  lab = c("Resource", "Herbivory", "Disturbance",
+          "r < 0", "r > 0"),
+  x = 1:5,
+  fill = c(unname(group_cols), NA, NA),
+  col = c(rep("grey20", 3), unname(edge_cols[c("negative", "positive")])),
+  kind = c(rep("node", 3), rep("edge", 2))
+)
+p_key <- ggplot(key_df, aes(x, y = 1)) +
+  geom_point(data = ~ dplyr::filter(.x, kind == "node"),
+             aes(fill = fill), shape = 21, size = 3, color = "grey20") +
+  geom_segment(data = ~ dplyr::filter(.x, kind == "edge"),
+               aes(x = x - 0.18, xend = x + 0.18, y = 1, yend = 1, colour = col),
+               linewidth = 1.15) +
+  geom_text(aes(label = lab), vjust = -1.15, size = 2.4, color = "grey20") +
+  scale_fill_identity() +
+  scale_colour_identity() +
+  scale_x_continuous(limits = c(0.4, 5.6)) +
+  scale_y_continuous(limits = c(0.7, 1.55)) +
+  theme_void() +
+  theme(plot.margin = margin(0, 0, 2, 0))
+
+p_ptn <- wrap_plots(ptn_panels, ncol = 3) / p_key +
+  plot_layout(heights = c(1, 0.16)) +
+  plot_annotation(
+    title = "Trait networks by reef zone",
+    subtitle = paste(
+      "Same cutoff as the pair table: edge if |r| >= 0.3 in that zone.",
+      "Colour = sign of r. Line width = |r|. Node size = number of links."
+    )
+  )
+
+save_fig(p_ptn, "14_correlation_ptn_zones", width = 9.4, height = 4.3)
+
 message("Done. CSVs in logs/ ; figures in figures/14_correlation_*")
 message("Taxonomy figure: 14_correlation_trajectories (universal / clear in 2 / clear in 1)")
 message("Persistence heatmap: 14_correlation_persistence (lower triangle, corner-clustered)")
+message("Compact pair x zone heatmap: 14_correlation_pair_zones (original); _A pattern; _B function")
+message("Overlap tally: 14_correlation_overlap_tally (pattern mix by shared vs no shared function)")
+message("Pair synthesis table: 14_correlation_pair_synthesis (36 rows; interpretation blank)")
+message("Trait networks: 14_correlation_ptn_zones (|r| >= 0.3 by zone)")
+

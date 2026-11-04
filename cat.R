@@ -112,9 +112,8 @@ turb1 <- turb1 %>%
     # --- Size-standardized shape metrics ------------------------------------
     # Describe shape/structure independent of absolute size - more
     # ecologically informative than raw size when comparing across a
-    # reef-zone gradient.
-    SA_WW = SA_cm2 / Wet_weight_g,     # surface area relative to mass
-    WW_H  = Wet_weight_g / Height_cm   # mass relative to thallus height
+    # reef-zone gradient. SA_DW is already in the source CSV (SA_cm2 / DW_total).
+    DW_H  = DW_total / Height_cm       # dry mass relative to thallus height
   )
 
 
@@ -123,61 +122,56 @@ turb1 <- turb1 %>%
 ## =============================================================================
 ## Excluded from this matrix: metadata (site/replicate/zone), raw compartment
 ## masses (converted to proportions above), and individual tooth counts
-## (represented by Teeth_avg). Traits are selected by NAME, not column index,
+## (dentition is Tooth_cm_blade). Traits are selected by NAME, not column index,
 ## so this survives any reordering of the source CSV.
 ##
-## Functional trait set (10 traits):
-##   Resource acquisition, herbivory resistance, physical-disturbance resistance,
-##   and dentition.
+## Functional trait set (9 traits). DW:WW is dual-function (herbivory and
+## disturbance); the long table records both memberships. Univariate panels
+## use the first-listed group so DW:WW is drawn once.
 
 trait_names <- c(
-  # resource acquisition
-  "Height_cm", "SA_WW", "Prop_blades",
+  # resource acquisition (includes tooth abundance per blade)
+  "Height_cm", "SA_DW", "Prop_blades", "Tooth_cm_blade",
   # resistance to herbivory
   "Toughness_g", "DW_WW",
   # resistance to physical disturbance
-  "WW_H", "Prop_holdfast", "Tensile_kg",
-  # teeth
-  "Teeth_avg", "Tooth_cm_blade"
+  "DW_H", "Prop_holdfast", "Tensile_kg"
 )
 
-# Functional categories for panel layout and lookup tables.
-trait_groups <- tibble::tribble(
+# Long lookup: one row per trait x function. DW_WW appears twice.
+trait_functions_long <- tibble::tribble(
   ~Trait,              ~Trait_group,
   "Height_cm",         "Resource acquisition",
-  "SA_WW",             "Resource acquisition",
+  "SA_DW",             "Resource acquisition",
   "Prop_blades",       "Resource acquisition",
+  "Tooth_cm_blade",    "Resource acquisition",
   "Toughness_g",       "Resistance to herbivory",
   "DW_WW",             "Resistance to herbivory",
-  "WW_H",              "Resistance to physical disturbance",
+  "DW_WW",             "Resistance to physical disturbance",
+  "DW_H",              "Resistance to physical disturbance",
   "Prop_holdfast",     "Resistance to physical disturbance",
-  "Tensile_kg",        "Resistance to physical disturbance",
-  "Teeth_avg",         "Teeth",
-  "Tooth_cm_blade",    "Teeth"
+  "Tensile_kg",        "Resistance to physical disturbance"
 )
+
+# Primary group = first-listed function (used for joins / univariate layout).
+trait_groups <- trait_functions_long %>%
+  dplyr::group_by(Trait) %>%
+  dplyr::slice(1) %>%
+  dplyr::ungroup()
 
 # Zone univariate figure: panels stacked by functional category.
 # Letters (a.), b.), ...) follow this order.
 pattern_order <- c(
   "Resource acquisition",
   "Resistance to herbivory",
-  "Resistance to physical disturbance",
-  "Teeth"
+  "Resistance to physical disturbance"
 )
 
-trait_patterns <- tibble::tribble(
-  ~Trait,              ~Pattern,
-  "Height_cm",         "Resource acquisition",
-  "SA_WW",             "Resource acquisition",
-  "Prop_blades",       "Resource acquisition",
-  "Toughness_g",       "Resistance to herbivory",
-  "DW_WW",             "Resistance to herbivory",
-  "WW_H",              "Resistance to physical disturbance",
-  "Prop_holdfast",     "Resistance to physical disturbance",
-  "Tensile_kg",        "Resistance to physical disturbance",
-  "Teeth_avg",         "Teeth",
-  "Tooth_cm_blade",    "Teeth"
+trait_patterns <- tibble::tibble(
+  Trait = trait_names
 ) %>%
+  dplyr::left_join(trait_groups, by = "Trait") %>%
+  dplyr::transmute(Trait, Pattern = Trait_group) %>%
   mutate(
     Pattern = factor(Pattern, levels = pattern_order),
     .row = dplyr::row_number()
@@ -190,14 +184,13 @@ trait_plot_order <- trait_patterns %>%
 # Publication display names (axis- and panel-friendly).
 trait_labels <- c(
   Height_cm        = "Height (cm)",
-  SA_WW            = "SA:WW",
+  SA_DW            = "SA:DW",
   Prop_blades      = "Prop. blades",
   Toughness_g      = "Toughness (g)",
   DW_WW            = "DW:WW",
-  WW_H             = "WW:H",
+  DW_H             = "DW:H",
   Prop_holdfast    = "Prop. holdfast",
   Tensile_kg       = "Tensile strength (kg)",
-  Teeth_avg        = "Mean teeth",
   Tooth_cm_blade   = "Teeth cm^-1 blade"
 )
 
@@ -867,8 +860,7 @@ turb_tb <- turb %>%
     Prop_holdfast = DW_Holdfast / DW_total,
     Prop_stipe    = DW_Stipe    / DW_total,
     Prop_blades   = DW_Blades   / DW_total,
-    SA_WW = SA_cm2 / Wet_weight_g,
-    WW_H  = Wet_weight_g / Height_cm
+    DW_H  = DW_total / Height_cm
   )
 
 turb_tb$Bommie <- factor(turb_tb$Bommie, levels = c("Top", "Bottom"))

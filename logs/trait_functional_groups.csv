@@ -1,0 +1,11 @@
+Trait,Function
+Height_cm,Resource
+SA_DW,Resource
+Prop_blades,Resource
+Tooth_cm_blade,Resource
+Toughness_g,Herbivory
+DW_WW,Herbivory
+DW_WW,Disturbance
+DW_H,Disturbance
+Prop_holdfast,Disturbance
+Tensile_kg,Disturbance

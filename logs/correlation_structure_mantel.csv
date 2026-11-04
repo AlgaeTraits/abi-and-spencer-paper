@@ -1,4 +1,4 @@
 comparison,zone1,zone2,mantel_r,p,n_zone1,n_zone2
-Fringe vs Mid,Fringe,Mid,0.4187795831071442,0.001,20,19
-Fringe vs Crest,Fringe,Crest,0.36507073941208695,0.007,20,20
-Mid vs Crest,Mid,Crest,0.3938180509737523,0.006,19,20
+Fringe vs Mid,Fringe,Mid,0.32786446250296297,0.038,20,19
+Fringe vs Crest,Fringe,Crest,0.26648708876985583,0.077,20,20
+Mid vs Crest,Mid,Crest,0.36075360222076613,0.026,19,20

@@ -1,0 +1,28 @@
+zone,trait,short,group,degree
+Fringe,Height_cm,Height,Resource,4
+Fringe,SA_DW,SA:DW,Resource,2
+Fringe,Prop_blades,P.blades,Resource,2
+Fringe,Tooth_cm_blade,Tooth dens.,Resource,5
+Fringe,Toughness_g,Toughness,Herbivory,0
+Fringe,DW_WW,DW:WW,Herbivory+Disturbance,4
+Fringe,DW_H,DW:H,Disturbance,3
+Fringe,Prop_holdfast,P.holdfast,Disturbance,6
+Fringe,Tensile_kg,Tensile,Disturbance,4
+Mid,Height_cm,Height,Resource,1
+Mid,SA_DW,SA:DW,Resource,4
+Mid,Prop_blades,P.blades,Resource,2
+Mid,Tooth_cm_blade,Tooth dens.,Resource,0
+Mid,Toughness_g,Toughness,Herbivory,0
+Mid,DW_WW,DW:WW,Herbivory+Disturbance,3
+Mid,DW_H,DW:H,Disturbance,3
+Mid,Prop_holdfast,P.holdfast,Disturbance,1
+Mid,Tensile_kg,Tensile,Disturbance,2
+Crest,Height_cm,Height,Resource,1
+Crest,SA_DW,SA:DW,Resource,4
+Crest,Prop_blades,P.blades,Resource,4
+Crest,Tooth_cm_blade,Tooth dens.,Resource,2
+Crest,Toughness_g,Toughness,Herbivory,0
+Crest,DW_WW,DW:WW,Herbivory+Disturbance,3
+Crest,DW_H,DW:H,Disturbance,3
+Crest,Prop_holdfast,P.holdfast,Disturbance,2
+Crest,Tensile_kg,Tensile,Disturbance,1

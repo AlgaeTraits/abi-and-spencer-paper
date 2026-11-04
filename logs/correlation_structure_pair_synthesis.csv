@@ -1,0 +1,37 @@
+Trait pair,Shared function,Fringe r,Mid r,Crest r,Descriptive relationship pattern,Biological interpretation
+P.blades / DW:H,No,0.711371530008806,0.5361240845014712,0.3493603497313095,Consistently positive,Allometry
+SA:DW / Tensile,No,0.07783208502379495,0.41515791314145367,0.3392737610381226,Consistently positive,Shared structural or functional demands
+Height / DW:WW,No,0.4331717480447332,0.2503037279003047,0.07825396998773007,Consistently positive,Allometry
+P.blades / P.holdfast,No,-0.667212264087098,-0.7890570505489302,-0.7452455572146715,Consistently negative,Allocation trade-offs
+SA:DW / DW:H,No,-0.45486630233300496,-0.3613106481783264,-0.5787847457888882,Consistently negative,Allometry
+SA:DW / DW:WW,No,-0.24659523463113675,-0.5384656156235677,-0.428534910964894,Consistently negative,Allometry
+Height / P.holdfast,No,-0.6447403138335536,-0.23225418211819543,-0.14821209454789258,Consistently negative,Environmental context
+DW:WW / Tensile,Yes,-0.36085046020096617,-0.45818216149339713,-0.1573791290383039,Consistently negative,Shared structural or functional demands
+SA:DW / Tooth dens.,Yes,-0.34095930196025737,-0.13938675697756278,-0.4598094156701848,Consistently negative,Shared structural or functional demands
+Height / Tensile,No,-0.6067680942713974,-0.2672698960785915,-0.05944871795630072,Consistently negative,Environmental context
+Tooth dens. / DW:WW,No,-0.3995848762028522,-0.11970097489280776,-0.1554771416012146,Consistently negative,Weak or indirect coupling
+Height / SA:DW,Yes,-0.06099334265473515,-0.5162175787178845,-0.07870020235221181,Consistently negative,Allometry
+DW:WW / P.holdfast,Yes,-0.35576298964638775,0.16188485506082773,0.4781264199688402,Sign reversal,Environmental context
+Height / Tooth dens.,Yes,-0.517609639462843,0.1848296994263132,0.15910829394043083,Sign reversal,Environmental context
+P.holdfast / Tensile,Yes,0.4761444072275074,-0.08336926722147091,0.23488140861140233,Sign reversal,Environmental context
+Tooth dens. / DW:H,No,0.2703103160156828,-0.16602577635989488,0.35069160660693155,Sign reversal,Environmental context
+Tooth dens. / Tensile,No,0.4043155063570602,0.0703067352096083,-0.21050506739722308,Sign reversal,Environmental context
+DW:WW / DW:H,Yes,0.12328018456393212,0.4450165496384104,-0.09715625938619872,Sign reversal,Environmental context
+DW:H / P.holdfast,Yes,-0.30749589505114966,-0.2613720141620125,0.04100150527693307,Sign reversal,Environmental context
+Tooth dens. / P.holdfast,No,0.3824420682215513,-0.1784303083241583,0.00832347967101067,Sign reversal,Environmental context
+P.blades / DW:WW,No,0.01533038610459477,-0.12675100957515925,-0.39780004215960174,Sign reversal,Environmental context
+Height / P.blades,Yes,0.16788425357101877,-0.04560194083339525,0.3240608022414612,Sign reversal,Environmental context
+SA:DW / P.blades,Yes,-0.23475208596027056,-0.18457166723551,-0.23358216938230025,Consistently weak,Weak or indirect coupling
+Toughness / DW:WW,Yes,0.2779660064731545,-0.23737174416198825,-0.06919450710445356,Consistently weak,Weak or indirect coupling
+Toughness / DW:H,No,0.2145444633554128,-0.22782055766096845,0.09737200134284764,Consistently weak,Weak or indirect coupling
+DW:H / Tensile,Yes,0.2851946879023439,-0.00841764313301611,-0.2048763005079894,Consistently weak,Weak or indirect coupling
+SA:DW / Toughness,No,-0.20491961167234515,-0.13339382727383076,-0.1015292193213992,Consistently weak,Weak or indirect coupling
+Toughness / Tensile,No,-0.21704452944418845,-0.11189319225204487,0.09591961797888346,Consistently weak,Weak or indirect coupling
+Toughness / P.holdfast,No,0.06942359471785052,0.21336589421783828,-0.1314759348076624,Consistently weak,Weak or indirect coupling
+SA:DW / P.holdfast,No,0.17984104404075463,0.223463517609475,-0.00219362697257704,Consistently weak,Weak or indirect coupling
+Tooth dens. / Toughness,No,0.24218880704051032,0.14538779632095042,0.01542907692797371,Consistently weak,Weak or indirect coupling
+P.blades / Tensile,No,0.09127759044789235,-0.01515197646662443,-0.29565532601688854,Consistently weak,Weak or indirect coupling
+Height / Toughness,No,-0.05029777846467172,0.10457107637154944,-0.22100507590813329,Consistently weak,Weak or indirect coupling
+Height / DW:H,No,-0.15412914251408347,-0.02778979872325506,-0.10946197289322032,Consistently weak,Weak or indirect coupling
+P.blades / Toughness,No,-0.04032966250072111,-0.1265014804202297,0.0968342716230271,Consistently weak,Weak or indirect coupling
+P.blades / Tooth dens.,Yes,-0.06903062183446329,0.17034701089494733,-0.01962711639627028,Consistently weak,Weak or indirect coupling
