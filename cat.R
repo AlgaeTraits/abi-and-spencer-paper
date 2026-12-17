@@ -130,7 +130,7 @@ turb1 <- turb1 %>%
 ## use the first-listed group so DW:WW is drawn once.
 
 trait_names <- c(
-  # resource acquisition (includes tooth abundance per blade)
+  # resource acquisition (includes tooth abundance per blade length)
   "Height_cm", "SA_DW", "Prop_blades", "Tooth_cm_blade",
   # resistance to herbivory
   "Toughness_g", "DW_WW",
@@ -192,6 +192,19 @@ trait_labels <- c(
   Prop_holdfast    = "Prop. holdfast",
   Tensile_kg       = "Tensile strength (kg)",
   Tooth_cm_blade   = "Teeth cm^-1 blade"
+)
+
+# Short abbreviations for PCA / network figures.
+trait_abbrev <- c(
+  Height_cm        = "TH",
+  SA_DW            = "SA:DW",
+  Prop_blades      = "PBM",
+  Toughness_g      = "BT",
+  DW_WW            = "DW:WW",
+  DW_H             = "DW:H",
+  Prop_holdfast    = "PHB",
+  Tensile_kg       = "TS",
+  Tooth_cm_blade   = "TP"
 )
 
 panel_labels <- setNames(
@@ -694,7 +707,7 @@ site_scores$Reef_area <- reef_zone
 
 loadings <- as.data.frame(scores(pca, display = "species", scaling = 2))
 loadings$Trait <- rownames(loadings)
-loadings$Label <- trait_labels[loadings$Trait]
+loadings$Label <- unname(trait_abbrev[loadings$Trait])
 
 # Rescale loading arrows so they're visible at the same scale as the sample
 # points (arrows are otherwise usually much smaller/larger than the site
@@ -757,7 +770,7 @@ contrib_df <- loadings0 %>%
   mutate(
     contrib_PC1 = 100 * (PC1^2 / sum(PC1^2)),
     contrib_PC2 = 100 * (PC2^2 / sum(PC2^2)),
-    Label = trait_labels[Trait]
+    Label = unname(trait_abbrev[Trait])
   ) %>%
   dplyr::select(Trait, Label, contrib_PC1, contrib_PC2) %>%
   pivot_longer(cols = starts_with("contrib_"),
@@ -1068,49 +1081,45 @@ make_empty_tb_panel <- function() {
     labs(x = NULL, y = NULL, title = ".")
 }
 
-tb_ncol <- 6
-tb_sections <- list()
-tb_section_heights <- numeric(0)
-
-for (pat in pattern_order_tb) {
-  traits_here <- trait_patterns_tb$Trait[trait_patterns_tb$Pattern == pat]
-  panel_levels <- unname(panel_labels_tb[traits_here])
-  panel_plots <- lapply(panel_levels, make_tb_one_panel,
-                        tl_all = trait_long_tb,
-                        ts_all = trait_summary_tb,
-                        lp_all = label_pos_tb)
-  n_pad <- (tb_ncol - (length(panel_plots) %% tb_ncol)) %% tb_ncol
+# Same patchwork layout as the zone univariate figure (avoids cowplot /
+# ggplot2 >= 4 align_plots crashes on padded blank panels).
+tb_ncol <- 5
+make_tb_pattern_row <- function(pattern_name, ncol = tb_ncol) {
+  tl <- trait_long_tb %>% filter(Pattern == pattern_name)
+  ts <- trait_summary_tb %>% filter(Pattern == pattern_name)
+  lp <- label_pos_tb %>% filter(Pattern == pattern_name)
+  panels_in_order <- levels(droplevels(tl$Panel))
+  panel_plots <- lapply(panels_in_order, make_tb_one_panel,
+                        tl_all = tl, ts_all = ts, lp_all = lp)
+  n_pad <- (ncol - (length(panel_plots) %% ncol)) %% ncol
   if (n_pad > 0) {
     panel_plots <- c(panel_plots, rep(list(make_empty_tb_panel()), n_pad))
   }
-  n_rows <- length(panel_plots) / tb_ncol
-
-  panels_grid <- cowplot::plot_grid(
-    plotlist = panel_plots, ncol = tb_ncol, align = "hv", axis = "tblr"
-  )
-  section <- cowplot::plot_grid(
-    make_tb_section_title(pat), panels_grid,
-    ncol = 1, rel_heights = c(0.14, n_rows)
-  )
-  tb_sections <- c(tb_sections, list(section))
-  tb_section_heights <- c(tb_section_heights, 0.14 + n_rows)
+  wrap_plots(panel_plots, ncol = ncol, widths = rep(1, ncol)) +
+    plot_annotation(
+      title = pattern_name,
+      theme = theme(plot.title = element_text(face = "bold", size = 11, hjust = 0))
+    )
 }
 
-p_univar_tb <- cowplot::plot_grid(
-  plotlist = tb_sections, ncol = 1, rel_heights = tb_section_heights
-) +
-  theme(plot.margin = margin(4, 4, 12, 4))
+# Skip empty pattern bands (e.g. when no FDR-significant top/bottom
+# differences, only "No significant difference" has panels).
+tb_patterns_present <- pattern_order_tb[
+  vapply(pattern_order_tb, function(p) any(trait_patterns_tb$Pattern == p), logical(1))
+]
+tb_rows <- lapply(tb_patterns_present, make_tb_pattern_row)
+tb_rel_heights <- vapply(tb_patterns_present, function(p) {
+  ceiling(sum(trait_patterns_tb$Pattern == p) / tb_ncol)
+}, numeric(1))
 
-# Caption as a separate strip so it doesn't disturb panel alignment.
-p_univar_tb <- cowplot::plot_grid(
-  p_univar_tb,
-  cowplot::ggdraw() +
-    cowplot::draw_label("Bommie position (Top | Bottom)", size = 10, hjust = 0.5),
-  ncol = 1, rel_heights = c(1, 0.04)
-)
+p_univar_tb <- wrap_plots(tb_rows, ncol = 1, heights = tb_rel_heights) +
+  plot_annotation(
+    caption = "Bommie position (Top | Bottom)",
+    theme = theme(plot.caption = element_text(hjust = 0.5, size = 10))
+  )
 
 p_univar_tb
-save_fig(p_univar_tb, "13_univariate_top_bottom", width = 16, height = 10)
+save_fig(p_univar_tb, "13_univariate_top_bottom", width = 14, height = 9)
 
 ## --- 13e. PCA (Top vs Bottom) ------------------------------------------------
 
@@ -1122,7 +1131,7 @@ site_tb$Bommie <- bommie_group
 
 loadings_tb <- as.data.frame(scores(pca_tb, display = "species", scaling = 2))
 loadings_tb$Trait <- rownames(loadings_tb)
-loadings_tb$Label <- trait_labels[loadings_tb$Trait]
+loadings_tb$Label <- unname(trait_abbrev[loadings_tb$Trait])
 
 mult_tb <- 0.75 * min(
   (max(site_tb$PC1) - min(site_tb$PC1)) / (max(loadings_tb$PC1) - min(loadings_tb$PC1)),

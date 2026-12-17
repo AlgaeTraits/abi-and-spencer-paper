@@ -23,7 +23,7 @@
 ##   - 14_correlation_pair_zones_B: alternative, rows grouped by functional relationship
 ##   - 14_correlation_overlap_tally: pattern mix by shared vs no shared function
 ##   - 14_correlation_pair_synthesis: 36-pair table (r by zone, pattern, overlap)
-##   - 14_correlation_ptn_zones: trait networks by zone (|r| >= 0.3)
+##   - 14_correlation_ptn_zones: force-directed PTNs by zone (|r| >= 0.3)
 ## =============================================================================
 
 library(tidyverse)
@@ -84,7 +84,7 @@ trait_labels <- c(
   Tooth_cm_blade = "Teeth cm^-1 blade"
 )
 
-# Short names for the compact pair-by-zone heatmap.
+# Short names for the compact pair-by-zone heatmap / synthesis table.
 trait_labels_short <- c(
   Height_cm      = "Height",
   SA_DW          = "SA:DW",
@@ -95,6 +95,19 @@ trait_labels_short <- c(
   Prop_holdfast  = "P.holdfast",
   Tensile_kg     = "Tensile",
   Tooth_cm_blade = "Tooth dens."
+)
+
+# Abbreviations for the trait-network figure (He-style PTN panels).
+trait_abbrev <- c(
+  Height_cm      = "TH",
+  SA_DW          = "SA:DW",
+  Prop_blades    = "PBM",
+  Toughness_g    = "BT",
+  DW_WW          = "DW:WW",
+  DW_H           = "DW:H",
+  Prop_holdfast  = "PHB",
+  Tensile_kg     = "TS",
+  Tooth_cm_blade = "TP"
 )
 
 # Primary group (PTN node colour, univariate). Tooth dens. is resource
@@ -1484,7 +1497,8 @@ synth <- overlap_pairs %>%
     Interpretation = dplyr::case_when(
       as.character(pattern_lab) == "Sign reversal" ~ "Environmental context",
       as.character(pattern_lab) == "Consistently weak" ~ "Weak or indirect coupling",
-      TRUE ~ Interpretation
+      !is.na(Interpretation) ~ Interpretation,
+      TRUE ~ "Shared structural or functional demands"
     )
   )
 stopifnot(nrow(synth) == 36L, all(!is.na(synth$Interpretation)))
@@ -1696,10 +1710,11 @@ p_synth <- ggplot() +
 
 save_fig(p_synth, "14_correlation_pair_synthesis", width = 8.6, height = 11.2)
 
-## --- G. Trait networks by zone ------------------------------------------------
-## Same cutoff as the pair table: draw an edge in a zone if |r| >= 0.3 there.
-## Colour = sign of r in that zone. Weak cells (|r| < 0.3) are omitted.
-## Node size = degree. Same circular layout in every zone.
+## --- G. Trait networks by zone (He et al. 2020 force-directed style) ----------
+## Edge if |r| >= 0.3 in that zone (same cutoff as the pair table). Layout is
+## Fruchterman-Reingold weighted by |r|: stronger associations sit closer,
+## whether the correlation is positive or negative (He / MultiTraits PTN
+## convention). Sign is shown only by edge colour. Node size = degree.
 
 r_ptn <- 0.3
 n_trait <- length(trait_names)
@@ -1719,22 +1734,14 @@ ptn_edges <- pairwise_r %>%
     to = trait2
   )
 
-# Fixed circular positions (functional-group order), shared across panels.
-theta <- pi / 2 - 2 * pi * (seq_len(n_trait) - 1) / n_trait
-ptn_nodes <- tibble(
+ptn_nodes_base <- tibble(
   name  = trait_names,
-  short = unname(trait_labels_short[trait_names]),
+  short = unname(trait_abbrev[trait_names]),
   group = vapply(
     trait_names,
     function(nm) paste(trait_functions[[nm]], collapse = "+"),
     character(1)
-  ),
-  x = cos(theta),
-  y = sin(theta),
-  lx = 1.38 * cos(theta),
-  ly = 1.38 * sin(theta),
-  hjust = ifelse(cos(theta) > 0.08, 0, ifelse(cos(theta) < -0.08, 1, 0.5)),
-  vjust = ifelse(sin(theta) > 0.08, 0, ifelse(sin(theta) < -0.08, 1, 0.5))
+  )
 )
 
 ptn_node_metrics <- purrr::map_dfr(zones, function(z) {
@@ -1747,7 +1754,7 @@ ptn_node_metrics <- purrr::map_dfr(zones, function(z) {
   tibble(
     zone = z,
     trait = trait_names,
-    short = unname(trait_labels_short[trait_names]),
+    short = unname(trait_abbrev[trait_names]),
     group = vapply(
       trait_names,
       function(nm) paste(trait_functions[[nm]], collapse = "+"),
@@ -1781,9 +1788,8 @@ group_cols <- c(
 )
 edge_cols <- c(negative = "#B2182B", positive = "#2166AC")
 
-# Node radius in data units. Single-function traits are full circles;
-# dual-function traits (DW:WW) are split pies.
-ptn_radius <- function(degree) 0.065 + 0.013 * degree
+# Node radius in layout units after coords are scaled to ~[-1, 1].
+ptn_radius <- function(degree) 0.055 + 0.012 * degree
 
 ptn_wedges <- function(nd) {
   if (nrow(nd) == 0L) {
@@ -1804,41 +1810,79 @@ ptn_wedges <- function(nd) {
   })
 }
 
-make_ptn_panel <- function(zone_name) {
+# Force-directed layout: weights = |r| so strong + and - both attract.
+# Isolates are parked just outside the scaled connected component.
+ptn_layout_zone <- function(zone_name, seed = 1L) {
   ed <- ptn_edges %>%
     dplyr::filter(zone == zone_name, keep) %>%
     transmute(
       from, to, r,
+      weight = abs(r),
       abs_r = abs(r),
       sign = ifelse(r > 0, "positive", "negative")
     )
-  nd <- ptn_nodes %>%
+  nd <- ptn_nodes_base %>%
     left_join(
       ptn_node_metrics %>%
         dplyr::filter(zone == zone_name) %>%
         dplyr::select(name = trait, degree),
       by = "name"
-    ) %>%
-    mutate(
-      r = ptn_radius(degree),
-      n_fun = lengths(trait_functions[name]),
-      fill_g = factor(
-        vapply(name, function(nm) trait_functions[[nm]][[1]], character(1)),
-        levels = names(group_cols)
-      )
     )
+  g <- igraph::graph_from_data_frame(
+    d = ed[, c("from", "to", "weight", "abs_r", "sign", "r")],
+    vertices = nd,
+    directed = FALSE
+  )
+  set.seed(seed)
+  if (igraph::ecount(g) > 0) {
+    lay <- igraph::layout_with_fr(g, weights = igraph::E(g)$weight, niter = 2000)
+  } else {
+    lay <- cbind(
+      cos(2 * pi * seq_len(n_trait) / n_trait),
+      sin(2 * pi * seq_len(n_trait) / n_trait)
+    )
+  }
+  connected <- igraph::degree(g) > 0
+  if (any(connected)) {
+    cx <- mean(lay[connected, 1])
+    cy <- mean(lay[connected, 2])
+    lay[, 1] <- lay[, 1] - cx
+    lay[, 2] <- lay[, 2] - cy
+    sc <- max(abs(lay[connected, ]), 1e-6)
+    lay <- lay / sc
+  }
+  if (any(!connected)) {
+    n_iso <- sum(!connected)
+    ang <- seq(0, 2 * pi, length.out = n_iso + 1L)[seq_len(n_iso)]
+    lay[!connected, 1] <- 1.35 * cos(ang)
+    lay[!connected, 2] <- 1.35 * sin(ang)
+  }
+  nd$x <- lay[, 1]
+  nd$y <- lay[, 2]
+  nd$r <- ptn_radius(nd$degree)
+  nd$n_fun <- lengths(trait_functions[nd$name])
+  nd$fill_g <- factor(
+    vapply(nd$name, function(nm) trait_functions[[nm]][[1]], character(1)),
+    levels = names(group_cols)
+  )
+  list(nd = nd, ed = ed, g = g)
+}
+
+make_ptn_panel <- function(zone_name, seed = 1L) {
+  lay <- ptn_layout_zone(zone_name, seed = seed)
+  nd <- lay$nd
+  ed <- lay$ed
   nd_single <- dplyr::filter(nd, n_fun == 1L)
   nd_dual   <- dplyr::filter(nd, n_fun > 1L)
   wedges    <- ptn_wedges(nd_dual)
-  met <- ptn_graph_metrics %>% dplyr::filter(zone == zone_name)
-  g <- tbl_graph(nodes = nd, edges = ed, directed = FALSE)
   ttl <- sprintf("%s   %d pairs |r| >= 0.3", zone_name, nrow(ed))
+  tg <- tidygraph::tbl_graph(nodes = nd, edges = ed, directed = FALSE)
 
-  p <- ggraph(g, layout = "manual", x = nd$x, y = nd$y)
+  p <- ggraph(tg, layout = "manual", x = nd$x, y = nd$y)
   if (nrow(ed) > 0) {
-    p <- p + geom_edge_arc(
+    p <- p + geom_edge_link(
       aes(width = abs_r, colour = sign),
-      strength = 0.14, alpha = 0.85, lineend = "round"
+      alpha = 0.8, lineend = "round"
     )
   }
   if (nrow(wedges) > 0) {
@@ -1850,7 +1894,7 @@ make_ptn_panel <- function(zone_name) {
   }
   p +
     scale_edge_colour_manual(values = edge_cols, guide = "none") +
-    scale_edge_width(range = c(0.4, 2.0), limits = c(0.3, 1), guide = "none") +
+    scale_edge_width(range = c(0.45, 2.2), limits = c(0.3, 1), guide = "none") +
     geom_circle(
       data = nd_single,
       aes(x0 = x, y0 = y, r = r, fill = fill_g),
@@ -1861,12 +1905,15 @@ make_ptn_panel <- function(zone_name) {
       aes(x0 = x, y0 = y, r = r),
       fill = NA, colour = "grey20", linewidth = 0.35, inherit.aes = FALSE
     ) +
-    geom_text(
-      data = nd, aes(x = lx, y = ly, label = short, hjust = hjust, vjust = vjust),
-      size = 2.2, color = "grey15"
+    ggrepel::geom_text_repel(
+      data = nd, aes(x = x, y = y, label = short),
+      size = 2.3, color = "grey15",
+      box.padding = 0.22, point.padding = 0.28,
+      min.segment.length = 0.15, segment.color = "grey70",
+      segment.size = 0.25, max.overlaps = Inf, seed = seed
     ) +
     scale_fill_manual(values = group_cols, guide = "none", drop = FALSE) +
-    coord_equal(xlim = c(-1.85, 1.85), ylim = c(-1.85, 1.85), expand = FALSE) +
+    coord_equal(xlim = c(-1.7, 1.7), ylim = c(-1.7, 1.7), expand = FALSE) +
     labs(title = ttl) +
     theme_void(base_size = 8) +
     theme(
@@ -1877,7 +1924,9 @@ make_ptn_panel <- function(zone_name) {
     )
 }
 
-ptn_panels <- lapply(zones, make_ptn_panel)
+# Different seeds per zone so each panel settles independently.
+ptn_seeds <- c(Fringe = 11L, Mid = 22L, Crest = 33L)
+ptn_panels <- lapply(zones, function(z) make_ptn_panel(z, seed = ptn_seeds[[z]]))
 
 key_df <- tibble(
   lab = c("Resource", "Herbivory", "Disturbance",
@@ -1906,12 +1955,13 @@ p_ptn <- wrap_plots(ptn_panels, ncol = 3) / p_key +
   plot_annotation(
     title = "Trait networks by reef zone",
     subtitle = paste(
-      "Same cutoff as the pair table: edge if |r| >= 0.3 in that zone.",
+      "Edge if |r| >= 0.3. Force-directed layout weighted by |r|",
+      "(stronger associations sit closer; sign does not repel).",
       "Colour = sign of r. Line width = |r|. Node size = number of links."
     )
   )
 
-save_fig(p_ptn, "14_correlation_ptn_zones", width = 9.4, height = 4.3)
+save_fig(p_ptn, "14_correlation_ptn_zones", width = 9.6, height = 4.5)
 
 message("Done. CSVs in logs/ ; figures in figures/14_correlation_*")
 message("Taxonomy figure: 14_correlation_trajectories (universal / clear in 2 / clear in 1)")
@@ -1919,5 +1969,4 @@ message("Persistence heatmap: 14_correlation_persistence (lower triangle, corner
 message("Compact pair x zone heatmap: 14_correlation_pair_zones (original); _A pattern; _B function")
 message("Overlap tally: 14_correlation_overlap_tally (pattern mix by shared vs no shared function)")
 message("Pair synthesis table: 14_correlation_pair_synthesis (36 rows; interpretation blank)")
-message("Trait networks: 14_correlation_ptn_zones (|r| >= 0.3 by zone)")
-
+message("Trait networks: 14_correlation_ptn_zones (force-directed |r| layout by zone)")
